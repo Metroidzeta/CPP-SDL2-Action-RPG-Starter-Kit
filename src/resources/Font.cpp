@@ -23,12 +23,12 @@
 /** Constructeur **/
 Font::Font(const std::string& fileName, int size)
 	: name_(fileName), size_(size) {
-	if (name_.empty() || Util::isBlank(name_)) throw std::invalid_argument("Nom du fichier de la font vide");
-	if (size_ <= 0) throw std::invalid_argument("Taille de font <= 0");
+	if (name_.empty() || Util::isBlank(name_)) throw std::invalid_argument("Nom fichier de la police vide");
+	if (size_ <= 0) throw std::invalid_argument("Taille de la police <= 0");
 
 	const std::string path = std::string(Config::FONTS_DIRECTORY) + '/' + fileName;
 	font_ = TTF_OpenFont(path.c_str(), size_);
-	if (!font_) throw std::runtime_error(std::format("Echec chargement font : {} | TTF_GetError: {}", fileName, TTF_GetError()));
+	if (!font_) throw std::runtime_error(std::format("Echec chargement police : {} | TTF_GetError: {}", fileName, TTF_GetError()));
 }
 
 /** Destructeur **/

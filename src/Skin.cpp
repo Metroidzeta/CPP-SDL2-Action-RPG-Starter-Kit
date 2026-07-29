@@ -12,8 +12,9 @@
  *
  * Coded with SDL2 (Simple DirectMedia Layer 2).
  */
-#include <functional> // std::hash
 #include <stdexcept>
+#include <functional> // std::hash
+#include <format> // std::format
 
 #include "headers/Config.hpp"
 #include "headers/Util.hpp"
@@ -38,10 +39,10 @@ Skin::Skin(SDL_Renderer* renderer, const std::string& fileName)
 	int width = 0, height = 0;
 	texture_.querySize(width, height);
 	if (width < minWidth || height < minHeight) { 
-		throw std::runtime_error(
-			"Dimensions de skin invalides : " + std::to_string(width) + "x" + std::to_string(height)
-			+ " (minimum " + std::to_string(minWidth) + "x" + std::to_string(minHeight) + " pixels)"
-		);
+		throw std::runtime_error(std::format(
+			"Dimensions de skin invalides : {}x{} (minimum {}x{} pixels)",
+			width, height, minWidth, minHeight
+		));
 	}
 
 	for (int i = 0; i < ROWS; ++i) {

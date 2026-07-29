@@ -48,10 +48,10 @@ public:
 	double getY() const noexcept { return yInter_; }
 
 	/** Définit la cible à suivre */
-	void setTarget(CamLock* target);
+	void setTarget(CamLock* target) noexcept;
 
 	/** Mise à jour logique (appelée à chaque update logique) */
-	void update();
+	void update() noexcept;
 
 	/** Interpolation entre positions précédente et actuelle */
 	void interpolate(double interpolation) noexcept;

@@ -18,6 +18,7 @@
 #include <unordered_map>
 #include <filesystem>
 #include <vector>
+#include <optional> // std::optional
 
 #include "../../headers/GameMap.hpp"
 
@@ -30,7 +31,7 @@ public:
 		int width = 0;
 		int height = 0;
 		std::string chipsetName;
-		std::string musicName;
+		std::optional<std::string> musicName;
 
 		GameMap::IntMatrix l0;
 		GameMap::IntMatrix l1;
@@ -42,8 +43,8 @@ private:
 	LoadGameMaps() = delete;
 
 	static GameMap::IntMatrix matrixHasValidDimensions(GameMap::IntMatrix matrix, int height, int width, const std::string& gameMapName, const char* layerName);
-	static std::vector<std::vector<bool>> convertWallsToBooleans(const GameMap::IntMatrix& src, int height, int width);
-	static std::vector<std::vector<bool>> readWalls(const std::string& gameMapName, int height, int width);
+	static GameMap::BoolMatrix convertWallsToBooleans(const GameMap::IntMatrix& src, int height, int width);
+	static GameMap::BoolMatrix readWalls(const std::string& gameMapName, int height, int width);
 	static void readJSONFile(const std::filesystem::path& path, std::vector<GameMapData>& gameMapsData);
 	static std::vector<GameMapData> getGameMapsData();
 	static void addGameMap(GameMapData& elem, std::unordered_map<std::string, GameMap>& gameMaps, Game& game);

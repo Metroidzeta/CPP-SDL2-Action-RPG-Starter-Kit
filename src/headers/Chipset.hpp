@@ -43,6 +43,10 @@ public:
 	const Texture& getTexture() const noexcept { return texture_; }
 	const SDL_Rect& getTile(int index) const;
 	int getTileSize() const noexcept { return tileSize_; }
+	int getTileCount() const noexcept { return static_cast<int>(tiles_.size()); }
 	int getTileCountWidth() const noexcept { return tileCountWidth_; }
 	int getTileCountHeight() const noexcept { return tileCountHeight_; }
+
+	/** Méthodes utilitaires **/
+	bool isValidLayerTileNumber(int tileNumber) const noexcept { return tileNumber >= EMPTY_TILE && tileNumber <= getTileCount(); }
 };

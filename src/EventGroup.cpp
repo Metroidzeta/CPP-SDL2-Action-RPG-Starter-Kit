@@ -27,7 +27,7 @@ void EventGroup::add(std::size_t page, std::unique_ptr<Event> ev) {
 }
 
 /** Retourne un event si la page + index existe, sinon nullptr **/
-Event* EventGroup::getEventIfExists(std::size_t page, std::size_t index) const noexcept {
+const Event* EventGroup::getEventIfExists(std::size_t page, std::size_t index) const noexcept {
 	if (page >= eventsPages_.size()) return nullptr;
 	const auto& events = eventsPages_[page];
 	if (index >= events.size()) return nullptr;

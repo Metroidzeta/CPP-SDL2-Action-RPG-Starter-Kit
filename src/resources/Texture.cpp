@@ -14,7 +14,7 @@
  */
 #include <stdexcept>
 #include <utility> // pour std::exchange
-#include <format>
+#include <format> // std::format
 #include <SDL2/SDL_image.h>
 
 #include "../headers/Util.hpp"
@@ -24,16 +24,20 @@
 /** Constructeurs **/
 Texture::Texture(SDL_Renderer* renderer, const std::string& path) {
 	if (!renderer) throw std::invalid_argument("Renderer NULL");
-	if (path.empty() || Util::isBlank(path)) throw std::invalid_argument("Chemin fichier de la texture vide");
+	if (path.empty() || Util::isBlank(path)) throw std::invalid_argument("Chemin de la texture vide");
 	tex_ = IMG_LoadTexture(renderer, path.c_str());
 	if (!tex_) {
 		throw std::runtime_error(std::format("Echec chargement texture depuis image : {} | IMG_GetError : {}", path, IMG_GetError()));
 	}
 	if (SDL_SetTextureBlendMode(tex_, SDL_BLENDMODE_BLEND) != 0) {
-		throw std::runtime_error(std::format("Echec SDL_SetTextureBlendMode : {}", SDL_GetError()));
+		const std::string sdlError = SDL_GetError();
+		SDL_DestroyTexture(tex_);
+		throw std::runtime_error("Echec SDL_SetTextureBlendMode : " + sdlError);
 	}
 	if (SDL_SetTextureScaleMode(tex_, SDL_ScaleModeNearest) != 0) {
-		throw std::runtime_error(std::format("Echec SDL_SetTextureScaleMode : {}", SDL_GetError()));
+		const std::string sdlError = SDL_GetError();
+		SDL_DestroyTexture(tex_);
+		throw std::runtime_error("Echec SDL_SetTextureScaleMode : " + sdlError);
 	}
 }
 
@@ -44,7 +48,9 @@ Texture::Texture(SDL_Renderer* renderer, const Surface& surface) {
 		throw std::runtime_error(std::format("Echec creation texture depuis surface | SDL_GetError: {}", SDL_GetError()));
 	}
 	if (SDL_SetTextureBlendMode(tex_, SDL_BLENDMODE_BLEND) != 0) {
-		throw std::runtime_error(std::format("Echec SDL_SetTextureBlendMode : {}", SDL_GetError()));
+		const std::string sdlError = SDL_GetError();
+		SDL_DestroyTexture(tex_);
+		throw std::runtime_error("Echec SDL_SetTextureBlendMode : " + sdlError);
 	}
 }
 
@@ -54,7 +60,7 @@ Texture::~Texture() noexcept { SDL_DestroyTexture(tex_); }
 void Texture::querySize(int& width, int& height) const {
 	if (!tex_) throw std::runtime_error("Texture::querySize() appelée sur une texture NULL");
 	if (SDL_QueryTexture(tex_, nullptr, nullptr, &width, &height) != 0) {
-		throw std::runtime_error(std::format("Echec SDL_QueryTexture : {}", SDL_GetError()));
+		throw std::runtime_error(std::string("Echec SDL_QueryTexture : ") + SDL_GetError());
 	}
 }
 

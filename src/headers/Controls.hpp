@@ -57,6 +57,7 @@ public:
 	/** Méthodes utilitaires **/
 	void handleEvent(const SDL_Event& e); // Détection des touches
 	void consume(GameKey key) noexcept; // Consomme une touche en la retirant de l’ensemble des touches pressées
+	void clear() noexcept { states_.clear(); }
 
 	/** Getters directs **/
 	bool UP()             const noexcept { return isPressed(GameKey::UP); }

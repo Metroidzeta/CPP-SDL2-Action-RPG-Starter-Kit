@@ -13,7 +13,8 @@
  * Coded with SDL2 (Simple DirectMedia Layer 2).
  */
 #include <stdexcept>
-#include <limits> //std::numeric_limits
+#include <limits> // std::numeric_limits
+#include <format> // std::format
 
 #include "headers/Config.hpp"
 #include "headers/Util.hpp"
@@ -49,11 +50,10 @@ Chipset::Chipset(SDL_Renderer* renderer, const std::string& fileName, int tileSi
 	texture_.querySize(textureWidth, textureHeight);
 
 	if (textureWidth % tileSize_ != 0 || textureHeight % tileSize_ != 0) {
-		throw std::runtime_error(
-			"Dimensions de l'image incompatibles avec la taille de tuile : "
-			+ std::to_string(textureWidth) + "x" + std::to_string(textureHeight)
-			+ " pour une taille de tuile de " + std::to_string(tileSize_) + " pixels"
-		);
+		throw std::runtime_error(std::format(
+			"Dimensions de l’image incompatibles avec la taille de tuile : {}x{} pour une taille de tuile de {} pixels",
+			textureWidth, textureHeight, tileSize_
+		));
 	}
 
 	tileCountWidth_ = textureWidth / tileSize_;

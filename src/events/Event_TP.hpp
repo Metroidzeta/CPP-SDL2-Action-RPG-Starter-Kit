@@ -16,6 +16,7 @@
 
 #include <stdexcept>
 #include <string>
+#include <format> // std::format
 
 #include "Event.hpp"
 #include "../headers/GameMap.hpp"
@@ -35,8 +36,10 @@ public:
 	/** Constructeur **/
 	Event_TP(int xCellDst, int yCellDst, GameMap& gameMapDst): gameMapDst_(gameMapDst) {
 		if (xCellDst < 0 || xCellDst >= gameMapDst.getWidth() || yCellDst < 0 || yCellDst >= gameMapDst.getHeight()) {
-			throw std::invalid_argument("Event_TP: Coordonnées hors limite dans la carteDst " 
-			+ gameMapDst.getName() + " : " + std::to_string(xCellDst) + ", " + std::to_string(yCellDst));
+			throw std::invalid_argument(std::format(
+				"Event_TP : coordonnées [{}, {}] hors limites dans la carte \"{}\"",
+				xCellDst, yCellDst, gameMapDst.getName()
+			));
 		}
 		xDst_ = xCellDst * Config::CELL_SIZE; // vraie valeur de x : il faut multiplier par CELL_SIZE
 		yDst_ = yCellDst * Config::CELL_SIZE; // vraie valeur de y : il faut multiplier par CELL_SIZE

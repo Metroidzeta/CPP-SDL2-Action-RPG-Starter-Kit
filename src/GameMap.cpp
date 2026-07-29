@@ -16,6 +16,7 @@
 #include <algorithm> // std::max, std::min
 #include <cstdio> // std::printf
 #include <utility> // std::move
+#include <format> // std::format
 
 #include "headers/GameMap.hpp"
 #include "headers/Config.hpp"
@@ -31,6 +32,21 @@ namespace {
 				return static_cast<int>(row.size()) == width;
 			}
 		);
+	}
+
+	void validateLayerTileNumbers(const GameMap::IntMatrix& layer, int layerIndex, const std::string& gameMapName, const Chipset& chipset) {
+		for (std::size_t row = 0; row < layer.size(); ++row) {
+			for (std::size_t column = 0; column < layer[row].size(); ++column) {
+				const int tileNumber = layer[row][column];
+
+				if (!chipset.isValidLayerTileNumber(tileNumber)) {
+					throw std::invalid_argument(std::format(
+						"Carte[{}] : numéro de tuile invalide {} dans la couche {} à la position [colonne={}, ligne={}] | valeur attendue entre {} et {}",
+						gameMapName, tileNumber, layerIndex, column, row, Chipset::EMPTY_TILE, chipset.getTileCount()
+					));
+				}
+			}
+		}
 	}
 }
 
@@ -51,8 +67,8 @@ GameMap::RectMatrix GameMap::createGlobalRectMatrix() {
 
 void GameMap::checkArguments(const std::string& name, int width, int height) {
 	if (name.empty() || Util::isBlank(name)) throw std::invalid_argument("Carte: nom null ou vide");
-	if (width < 1 || width > MATRIX_SIZE_MAX) throw std::invalid_argument("Carte[" + name + "]: largeur < 1 ou > " + std::to_string(MATRIX_SIZE_MAX));
-	if (height < 1 || height > MATRIX_SIZE_MAX) throw std::invalid_argument("Carte[" + name + "]: hauteur < 1 ou > " + std::to_string(MATRIX_SIZE_MAX));
+	if (width < 1 || width > MATRIX_SIZE_MAX) throw std::invalid_argument(std::format("Carte[{}] : largeur invalide {} ; valeur attendue entre 1 et {}", name, width, MATRIX_SIZE_MAX));
+	if (height < 1 || height > MATRIX_SIZE_MAX) throw std::invalid_argument(std::format("Carte[{}] : hauteur invalide {} ; valeur attendue entre 1 et {}", name, height, MATRIX_SIZE_MAX));
 }
 
 /** Constructeurs **/
@@ -66,8 +82,9 @@ GameMap::GameMap(const std::string& name, int width, int height, const Chipset& 
 			layers_[l] = IntMatrix(height_, std::vector<int>(width_, Chipset::EMPTY_TILE));
 		} else {
 			if (!hasDimensions(srcLayers[l], width_, height_)) {
-				throw std::invalid_argument("Carte[" + name_ + "]: dimensions invalides pour la couche " + std::to_string(l));
+				throw std::invalid_argument(std::format("Carte[{}]: dimensions invalides pour la couche {}", name_, std::to_string(l)));
 			}
+			validateLayerTileNumbers(srcLayers[l], l, name_, chipset);
 			layers_[l] = std::move(srcLayers[l]);
 		}
 	}
@@ -142,7 +159,7 @@ EventGroup* GameMap::findCollidingEvents(const SDL_Rect& rect) noexcept {
 // --- Ajouter events ---
 void GameMap::addEvent(std::size_t numPage, int xCell, int yCell, std::unique_ptr<Event> ev) {
 	if (isInvalidMatrixIndex(yCell, xCell)) {
-		throw std::invalid_argument("Carte[" + name_ + "]: Coordonnées d'event hors limite [" + std::to_string(xCell) + "," + std::to_string(yCell) + "]");
+		throw std::invalid_argument(std::format("Carte[{}] : coordonnées d’événement hors limites [xCell:{}, yCell:{}]", name_, xCell, yCell));
 	}
 	if (!ev) throw std::invalid_argument("Event null ajouté à la carte " + name_);
 	CellCoord coord{ xCell, yCell };

@@ -33,11 +33,13 @@ AudioManager::~AudioManager() noexcept { stopMusic(); }
 void AudioManager::playMusic(Music* music) {
 	if (currentMusic_ == music) return;
 	stopMusic();
-	currentMusic_ = music;
-	if (currentMusic_) currentMusic_->play();
+	if (music) {
+		music->play();
+		currentMusic_ = music;
+	}
 }
 
-void AudioManager::stopMusic() {
+void AudioManager::stopMusic() noexcept {
 	if (!currentMusic_) return;
 	currentMusic_->stop();
 	currentMusic_ = nullptr;

@@ -4,7 +4,7 @@
 ---
 🇫🇷 Version Française
 
-# C++/SDL2 Action RPG Starter Kit v1.0
+# C++/SDL2 Action RPG Starter Kit v1.1
 Projet de création d'un moteur de jeu 2D Action-RPG inspiré du MMORPG français *Slayers Online*  
 (version offline pour le moment, il n'est pas en ligne).
 

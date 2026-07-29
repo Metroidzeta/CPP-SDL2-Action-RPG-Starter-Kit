@@ -15,20 +15,22 @@
 #include "headers/GameWindow.hpp"
 
 #include <stdexcept>
-#include <algorithm>
-#include <cmath> // std::min
+#include <algorithm> // std::min
+#include <cmath> // std::lround
 
 namespace {
-	float getDpiScale() noexcept {
+	float getDpiScale([[maybe_unused]] int displayIndex) noexcept {
 #ifdef _WIN32 // Windows only
 		float ddpi = 96.0f;
-		if (SDL_GetDisplayDPI(0, &ddpi, nullptr, nullptr) == 0 && ddpi > 0.0f) return ddpi / 96.0f;
+		if (displayIndex >= 0 && SDL_GetDisplayDPI(displayIndex, &ddpi, nullptr, nullptr) == 0 && ddpi > 0.0f) return ddpi / 96.0f;
 #endif
 		return 1.0f;
 	}
 
-	int toPhysicalSize(int logicalSize) noexcept {
-		return static_cast<int>(logicalSize * getDpiScale());
+	int toPhysicalSize(int logicalSize, int displayIndex) noexcept {
+		return static_cast<int>(
+			std::lround(static_cast<float>(logicalSize) * getDpiScale(displayIndex))
+		);
 	}
 }
 
@@ -41,7 +43,7 @@ GameWindow::GameWindow(const std::string& title, int width, int height, bool ful
 	Uint32 windowFlags = SDL_WINDOW_SHOWN | SDL_WINDOW_ALLOW_HIGHDPI;
 	if (fullscreen) { windowFlags |= SDL_WINDOW_FULLSCREEN_DESKTOP; }
 
-	const int physicalWidth  = toPhysicalSize(width_), physicalHeight = toPhysicalSize(height_);
+	const int physicalWidth = toPhysicalSize(width_, 0), physicalHeight = toPhysicalSize(height_, 0);
 	window_ = SDL_CreateWindow(title_.c_str(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, physicalWidth, physicalHeight, windowFlags);
 	if (!window_) throw std::runtime_error(std::string("Echec SDL_CreateWindow: ") + SDL_GetError());
 
@@ -160,21 +162,21 @@ void GameWindow::setTitle(const std::string& title) {
 }
 
 void GameWindow::setFullscreen(bool enabled) {
-	if (!window_) return;
+    if (!window_ || fullscreenEnabled_ == enabled) return;
 	const Uint32 flags = enabled ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0;
 	if (SDL_SetWindowFullscreen(window_, flags) != 0) {
 		throw std::runtime_error(std::string("Echec SDL_SetWindowFullscreen : ") + SDL_GetError());
 	}
 	fullscreenEnabled_ = enabled;
+	if (!fullscreenEnabled_) refreshPhysicalSize();
 }
 
-void GameWindow::setSize(int width, int height) {
-	if (width <= 0 || height <= 0) throw std::invalid_argument("Dimensions de fenêtre invalides");
-	width_ = width; height_ = height;
-	if (window_) {
-		const int physicalWidth  = toPhysicalSize(width_), physicalHeight = toPhysicalSize(height_);
-		SDL_SetWindowSize(window_, physicalWidth, physicalHeight);
-	}
+void GameWindow::refreshPhysicalSize() noexcept {
+	if (!window_ || fullscreenEnabled_) return;
+	int displayIndex = SDL_GetWindowDisplayIndex(window_);
+    if (displayIndex < 0) displayIndex = 0;
+	const int physicalWidth = toPhysicalSize(width_, displayIndex), physicalHeight = toPhysicalSize(height_, displayIndex);
+	SDL_SetWindowSize(window_, physicalWidth, physicalHeight);
 }
 
 /** Rendu **/

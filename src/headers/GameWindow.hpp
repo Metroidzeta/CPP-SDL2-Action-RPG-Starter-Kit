@@ -63,7 +63,7 @@ public:
 	/** Setters **/
 	void setTitle(const std::string& title);
 	void setFullscreen(bool enabled);
-	void setSize(int width, int height);
+	void refreshPhysicalSize() noexcept;
 
 	/** Rendu **/
 	void beginWorld1Render() noexcept;

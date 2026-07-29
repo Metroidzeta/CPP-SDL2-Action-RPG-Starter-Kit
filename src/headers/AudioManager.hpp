@@ -43,6 +43,6 @@ public:
 	const Music* getCurrentMusic() const noexcept { return currentMusic_; }
 
 	void playMusic(Music* music);
-	void stopMusic();
+	void stopMusic() noexcept;
 	void playSound(const std::string& name);
 };

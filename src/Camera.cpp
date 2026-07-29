@@ -17,7 +17,7 @@
 #include "headers/Camera.hpp"
 
 /** Définit la cible suivie */
-void Camera::setTarget(CamLock* target) {
+void Camera::setTarget(CamLock* target) noexcept {
 	target_ = target;
 	if (target_) {
 		xCurr_ = target_->getXCam();
@@ -27,7 +27,7 @@ void Camera::setTarget(CamLock* target) {
 }
 
 /** Mise à jour logique */
-void Camera::update() {
+void Camera::update() noexcept {
 	if (!target_) return;
 	xPrev_ = xCurr_;
 	yPrev_ = yCurr_;

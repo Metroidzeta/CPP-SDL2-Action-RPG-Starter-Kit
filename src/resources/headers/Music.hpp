@@ -35,17 +35,15 @@ public:
 	Music(const Music&) = delete;
 	Music& operator=(const Music&) = delete;
 
-	/** Move constructor **/
-	Music(Music&& other) noexcept;
-
-	/** Move assignment **/
-	Music& operator=(Music&& other) noexcept;
+	/** Move interdit **/
+	Music(Music&&) = delete;
+	Music& operator=(Music&&) = delete;
 
 	/** Méthodes utilitaires **/
 	void play();
-	void stop();
-	void pause();
-	void resume();
+	void stop()   noexcept;
+	void pause()  noexcept;
+	void resume() noexcept;
 
 	/** Getters **/
 	const std::string& getName()   const noexcept { return name_; }

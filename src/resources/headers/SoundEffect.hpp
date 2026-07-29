@@ -40,7 +40,7 @@ public:
 	SoundEffect& operator=(SoundEffect&& other) noexcept;
 
 	/** Méthodes utilitaires **/
-	void play() const noexcept;
+	int play() const noexcept;
 
 	/** Getters **/
 	const std::string& getName()  const noexcept { return name_; }

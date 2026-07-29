@@ -33,7 +33,8 @@
  */
 class GameLoop final {
 private:
-	static constexpr Uint64 ATTACK_NANOS_COOLDOWN = 667'000'000ULL; // 2/3 secondes
+	static constexpr Uint64 ATTACK_NANOS_COOLDOWN = 666'666'666ULL; // environ 667 ms (2/3 seconde)
+	static constexpr Uint64 ATTACK_ACTIVE_NANOS = 50'000'000ULL; // 50 ms
 	static constexpr int FLASK_ANIMATION_FRAME_COUNT = 3;
 
 	GameContext& gc_;
@@ -44,7 +45,7 @@ private:
 	bool isRunning_ = false;
 	bool wallsVisible_ = false, menuVisible_ = false;
 	int flaskFrame_ = 0, messageCooldown_ = 0;
-	Uint64 frames_ = 0ULL, lastAttackCooldown_ = 0ULL;
+	Uint64 frames_ = 0ULL, attackStartedAt_ = 0ULL;
 	double fpsResult_ = 0;
 	// int damageVisible_ = 0;
 	bool refreshNextFrame_ = false;

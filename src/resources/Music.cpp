@@ -13,7 +13,7 @@
  * Coded with SDL2 (Simple DirectMedia Layer 2).
  */
 #include <stdexcept>
-#include <utility>
+#include <format> // std::format
 
 #include "../headers/Config.hpp"
 #include "../headers/Util.hpp"
@@ -22,55 +22,32 @@
 /** Constructeur **/
 Music::Music(const std::string& fileName)
 	: name_(fileName) {
-	if (name_.empty() || Util::isBlank(name_)) throw std::invalid_argument("Nom du fichier de la musique vide");
+	if (name_.empty() || Util::isBlank(name_)) throw std::invalid_argument("Nom fichier de la musique vide");
 
 	const std::string path = std::string(Config::MUSIC_DIRECTORY) + '/' + fileName;
 	track_ = Mix_LoadMUS(path.c_str());
-	if (!track_) throw std::runtime_error("Echec chargement musique: " + fileName);
+	if (!track_) throw std::runtime_error(std::format("Echec chargement musique : {} | Mix_GetError: {}", fileName, Mix_GetError()));
 }
 
 /** Destructeur **/
 Music::~Music() noexcept { Mix_FreeMusic(track_); }
 
-/** Move constructor **/
-Music::Music(Music&& other) noexcept
-	: name_(std::move(other.name_)), track_(std::exchange(other.track_, nullptr)), isPlaying_(other.isPlaying_), isPaused_(other.isPaused_) {
-	other.isPlaying_ = false;
-	other.isPaused_ = false;
-}
-
-/** Move assignment **/
-Music& Music::operator=(Music&& other) noexcept {
-	if (this != &other) {
-		Mix_FreeMusic(track_); // Libère ancienne ressource
-		name_ = std::move(other.name_); // Move du nom
-		track_ = std::exchange(other.track_, nullptr); // Move de la piste
-
-		isPlaying_ = other.isPlaying_;
-		isPaused_ = other.isPaused_;
-
-		other.isPlaying_ = false;
-		other.isPaused_ = false;
-	}
-	return *this;
-}
-
 /** Actions **/
 void Music::play() {
 	if (!track_ || isPlaying_) return;
-	Mix_PlayMusic(track_, -1);
+	if (Mix_PlayMusic(track_, -1) != 0) throw std::runtime_error(std::format("Echec Mix_PlayMusic : {}", Mix_GetError()));
 	isPlaying_ = true;
 	isPaused_ = false;
 }
 
-void Music::stop() {
+void Music::stop() noexcept {
 	if (!track_) return;
 	Mix_HaltMusic();
 	isPlaying_ = false;
 	isPaused_ = false;
 }
 
-void Music::pause() {
+void Music::pause() noexcept {
 	if (!track_) return;
 	if (isPlaying_ && !isPaused_) {
 		Mix_PauseMusic();
@@ -78,7 +55,7 @@ void Music::pause() {
 	}
 }
 
-void Music::resume() {
+void Music::resume() noexcept {
 	if (!track_) return;
 	if (isPaused_) {
 		Mix_ResumeMusic();

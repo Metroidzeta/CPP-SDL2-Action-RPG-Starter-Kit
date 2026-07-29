@@ -13,8 +13,9 @@
 * Coded with SDL2 (Simple DirectMedia Layer 2).
 */
 #include <stdexcept>
-#include <utility>
-#include <format>
+#include <utility> // std::move, std::exchange
+#include <format> // std::format
+#include <iostream> // std::cerr
 
 #include "../headers/Config.hpp"
 #include "../headers/Util.hpp"
@@ -23,11 +24,11 @@
 /** Constructeur **/
 SoundEffect::SoundEffect(const std::string& fileName)
 	: name_(fileName) {
-	if (name_.empty() || Util::isBlank(name_)) throw std::invalid_argument("FileName du soundEffect vide");
+	if (name_.empty() || Util::isBlank(name_)) throw std::invalid_argument("Nom fichier du bruitage vide");
 
 	const std::string path = std::string(Config::SOUND_EFFECTS_DIRECTORY) + '/' + fileName;
 	chunk_ = Mix_LoadWAV(path.c_str());
-	if (!chunk_) throw std::runtime_error(std::format("Echec chargement soundEffect : {} | Mix_GetError: {}", fileName, Mix_GetError()));
+	if (!chunk_) throw std::runtime_error(std::format("Echec chargement bruitage : {} | Mix_GetError: {}", fileName, Mix_GetError()));
 }
 
 /** Destructeur **/
@@ -47,7 +48,11 @@ SoundEffect& SoundEffect::operator=(SoundEffect&& other) noexcept {
 }
 
 /** Méthodes utilitaires **/
-void SoundEffect::play() const noexcept {
-	if (!chunk_) return;
-	Mix_PlayChannel(-1, chunk_, 0); // -1 = jouer sur le premier channel disponible
+int SoundEffect::play() const noexcept {
+	if (!chunk_) return -1;
+	const int channel = Mix_PlayChannel(-1, chunk_, 0); // -1 = jouer sur le premier channel disponible
+	if (channel == -1) {
+		std::cerr << "[ERREUR] Echec Mix_PlayChannel : " << Mix_GetError() << '\n';
+	}
+	return channel;
 }

@@ -37,6 +37,6 @@ public:
 
 	/** Méthodes utilitaires **/
 	void add(std::size_t page, std::unique_ptr<Event> ev); // Ajoute un event à une page donnée
-	Event* getEventIfExists(std::size_t page, std::size_t index) const noexcept; // Retourne l'event si la page + index existe, sinon nullptr
+	const Event* getEventIfExists(std::size_t page, std::size_t index) const noexcept; // Retourne l'event si la page + index existe, sinon nullptr
 	bool isFinished(std::size_t page, std::size_t index) const noexcept; // Si la liste d'événements est terminée
 };

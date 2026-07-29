@@ -26,7 +26,7 @@ void Hero::checkArguments(const std::string& name, int level, int goldCoins, int
 	if (goldCoins < 0) throw std::invalid_argument("Pieces d'or du héros " + name + " < 0");
 	if (xCell < 0 || xCell >= gameMap.getWidth()) throw std::invalid_argument("Case x du héros " + name + " < 0 ou >= " + std::to_string(gameMap.getWidth()));
 	if (yCell < 0 || yCell >= gameMap.getHeight()) throw std::invalid_argument("Case y du héros " + name + " < 0 ou >= " + std::to_string(gameMap.getHeight()));
-	if (critChancePercent < 0.f || critChancePercent > 100.f)  throw std::invalid_argument("Pourcentage de chance de coups critiques du héros" + name + " < 0 ou > 100");
+	if (critChancePercent < 0.f || critChancePercent > 100.f)  throw std::invalid_argument("Pourcentage de chance de coups critiques du héros " + name + " < 0 ou > 100");
 }
 
 int Hero::alignToTile(int value) noexcept { return value - (value % Config::CELL_SIZE); }

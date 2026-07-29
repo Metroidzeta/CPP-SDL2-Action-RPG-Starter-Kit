@@ -89,7 +89,8 @@ public:
 
 	/** Getters **/
 	const std::string& getName()                const noexcept { return name_; }
-	Skin&              getSkin()                const noexcept { return *skin_; }
+	Skin&              getSkin()                      noexcept { return *skin_; }
+	const Skin&        getSkin()                const noexcept { return *skin_; } // version const
 	HeroClass          getHeroClass()           const noexcept { return classe_; }
 	int                getLevel()               const noexcept { return level_; }
 	int                getGoldCoins()           const noexcept { return goldCoins_; }
@@ -123,11 +124,12 @@ public:
 	bool               hasOverheadMessage()     const noexcept { return hasOverheadMessage_; }
 	bool               isWriting()              const noexcept { return isWriting_; }
 	bool               isInEvent()              const noexcept { return isInEvent_; }
-	GameMap&           getCurrentGameMap()      const noexcept { return *currentGameMap_; }
+	GameMap&           getCurrentGameMap()            noexcept { return *currentGameMap_; }
+	const GameMap&     getCurrentGameMap()      const noexcept { return *currentGameMap_; } // version const
 	float              getCritChanceRatio()     const noexcept { return critChanceRatio_; }
 	SDL_Rect           getHitbox()              const noexcept { return position_.getRectHitbox(Config::CELL_SIZE); }
-	SDL_Rect           getSwordHitbox()         const noexcept { return swordHitbox_[static_cast<int>(direction_)]; }
-	SDL_Rect           getSwordHitboxScreen()   const noexcept { return swordHitboxScreen_[static_cast<int>(direction_)]; }
+	SDL_Rect           getSwordHitbox()         const noexcept { return swordHitbox_[static_cast<std::size_t>(direction_)]; }
+	SDL_Rect           getSwordHitboxScreen()   const noexcept { return swordHitboxScreen_[static_cast<std::size_t>(direction_)]; }
 	int                getMoveFrame()           const noexcept { return moveFrame_; }
 
 	/** Setters **/
@@ -147,7 +149,7 @@ public:
 	void addMp(int value) noexcept;
 	void levelUp() noexcept;
 	void updateSwordHitBox() noexcept;
-	bool move(Directions d); // retourne true si un déplacement ou un changement de direction a eu lieu
+	bool move(Directions d); // retourne true si un déplacement a eu lieu
 
 	//** toString() **/
 	std::string toString() const;

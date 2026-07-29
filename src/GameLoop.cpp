@@ -76,7 +76,9 @@ void GameLoop::executeEvent(const Event& ev) {
 }
 
 void GameLoop::updateCooldowns(Uint64 now) noexcept {
-	if (!hero_.canSwordAttack() && (now - lastAttackCooldown_) > ATTACK_NANOS_COOLDOWN) hero_.setCanSwordAttack(true);
+    const Uint64 elapsed = now >= attackStartedAt_ ? now - attackStartedAt_ : 0ULL;
+	if (hero_.swordAttack() && elapsed >= ATTACK_ACTIVE_NANOS) hero_.setSwordAttack(false);
+	if (!hero_.canSwordAttack() && elapsed >= ATTACK_NANOS_COOLDOWN) hero_.setCanSwordAttack(true);
 }
 
 bool GameLoop::updateHeroMovement() {
@@ -84,11 +86,12 @@ bool GameLoop::updateHeroMovement() {
 	const bool arrowsPressed = controls_.UP() || controls_.DOWN() || controls_.LEFT() || controls_.RIGHT();
 	bool moving = false;
 	if (arrowsPressed && !hero_.isBlocked()) {
-		if (controls_.UP()    && !controls_.DOWN())  moving = hero_.move(Directions::UP)    || moving; // Ou moving car les autres directions peuvent fausser le résultat
-		if (controls_.DOWN()  && !controls_.UP())    moving = hero_.move(Directions::DOWN)  || moving;
+		if (controls_.UP()    && !controls_.DOWN())  moving = hero_.move(Directions::UP);
+		if (controls_.DOWN()  && !controls_.UP())    moving = hero_.move(Directions::DOWN)  || moving; // Ou moving car les autres directions peuvent fausser le résultat
 		if (controls_.LEFT()  && !controls_.RIGHT()) moving = hero_.move(Directions::LEFT)  || moving;
 		if (controls_.RIGHT() && !controls_.LEFT())  moving = hero_.move(Directions::RIGHT) || moving;
-	} else {
+	}
+	if (!moving) {
 		hero_.setMoveFrame(7);
 	}
 	return moving;
@@ -99,8 +102,11 @@ void GameLoop::updateUPS(Uint64 frameStartTime) {
 	while (SDL_PollEvent(&event)) {
 		if (event.type == SDL_WINDOWEVENT) {
 			if (event.window.event == SDL_WINDOWEVENT_DISPLAY_CHANGED) {
-				gameWindow_.setSize(Config::WINDOW_WIDTH, Config::WINDOW_HEIGHT);
+				gameWindow_.refreshPhysicalSize();
 				refreshWindowDependentRendering();
+			}
+			if (event.window.event == SDL_WINDOWEVENT_FOCUS_LOST) { // Si la fenêtre perd le focus, les touches appuyées sont reset (pour éviter une touche qui reste bloquée)
+				controls_.clear();
 			}
 		}
 		if (event.type == SDL_QUIT) { isRunning_ = false; return; }
@@ -134,6 +140,7 @@ void GameLoop::updateUPS(Uint64 frameStartTime) {
 		if (controls_.Q()) {
 			isRunning_ = false;
 			controls_.consume(Controls::GameKey::Q);
+			return;
 		}
 
 		if (!hero_.isBlocked() && controls_.S()) {
@@ -143,7 +150,7 @@ void GameLoop::updateUPS(Uint64 frameStartTime) {
 
 				hero_.setSwordAttack(true);
 				hero_.setCanSwordAttack(false);
-				lastAttackCooldown_ = frameStartTime;
+				attackStartedAt_ = frameStartTime;
 			}
 			controls_.consume(Controls::GameKey::S);
 		}
@@ -236,7 +243,6 @@ void GameLoop::render() {
 	renderer_.drawLayer(2); // couche 2 chipset
 	if (hero_.swordAttack()) {
 		renderer_.drawHeroSwordHitbox();
-		hero_.setSwordAttack(false);
 	}
 
 	renderer_.drawHpFlask(flaskFrame_);
@@ -304,9 +310,15 @@ void GameLoop::start() {
 		now = nowNanos();
 
 		// --- Détection d'une longue pause (veille, freeze, etc.) ---
-		if (static_cast<Sint64>(now - nextTick) > static_cast<Sint64>(MAX_FRAME_SKIP_NANOS)) {
+		if (now > nextTick && now - nextTick > MAX_FRAME_SKIP_NANOS) {
 			nextTick = now + NANOS_PER_TICK;
 			nextRender = now + NANOS_PER_RENDER;
+
+			lastFlaskTime = now;
+			lastMinute = now;
+			lastSecond = now;
+			lastFrameCount = frames_;
+
 			overSleepNanos = 0ULL;
 			noDelays = 0;
 		}
@@ -328,8 +340,8 @@ void GameLoop::start() {
 				hero_.setHasOverheadMessage(false);
 			}
 
-			Uint64 elapsedFrames = frames_ - lastFrameCount;
-			double elapsedSec = static_cast<double>(now - lastSecond) / 1e9;
+			const Uint64 elapsedFrames = frames_ - lastFrameCount;
+			const double elapsedSec = static_cast<double>(now - lastSecond) / 1e9;
 			fpsResult_ = static_cast<double>(elapsedFrames) / elapsedSec;
 			printFPS_Window(); // afficher FPS dans le titre de la fenetre
 			if (Config::DEBUG_MODE) std::cout << "FPS = " << fpsResult_ << "\n";
@@ -346,9 +358,12 @@ void GameLoop::start() {
 		// --- Updates logiques (UPS) ---
 		while (now >= nextTick) {
 			updateUPS(now);
+			if (!isRunning_) break;
 			nextTick += NANOS_PER_TICK;
 			now = nowNanos(); // anti dérive
 		}
+
+		if (!isRunning_) break; // quitte la boucle principale avant le rendu
 
 		// --- Rendu graphique (FPS) ---
 		if (now >= nextRender) {
@@ -364,10 +379,9 @@ void GameLoop::start() {
 		}
 
 		// --- Gestion CPU ---
-		Uint64 nextAction = std::min<Uint64>(nextTick, nextRender);
-		Sint64 diff = static_cast<Sint64>(nextAction - now);
-		if (diff < 0) diff = 0;
-		Sint64 sleepNanos = diff - static_cast<Sint64>(overSleepNanos);
+		const Uint64 nextAction = std::min(nextTick, nextRender);
+		const Uint64 diff = nextAction > now ? nextAction - now : 0ULL;
+		const Uint64 sleepNanos = diff > overSleepNanos ? diff - overSleepNanos : 0ULL;
 
 		if (sleepNanos > 0) {
 			Uint32 sleepMillis = static_cast<Uint32>(sleepNanos / 1'000'000ULL);
@@ -383,7 +397,8 @@ void GameLoop::start() {
 			}
 
 			Uint64 after = nowNanos();
-			overSleepNanos = (after - before) - static_cast<Uint64>(sleepNanos); // léger ajustement possible
+			const Uint64 elapsed = after - before;
+			overSleepNanos = elapsed > sleepNanos ? elapsed - sleepNanos : 0ULL; // léger ajustement possible
 			noDelays = 0;
 		} else {
 			overSleepNanos = 0ULL;
