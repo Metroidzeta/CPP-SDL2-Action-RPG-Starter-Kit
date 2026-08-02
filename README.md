@@ -32,7 +32,7 @@ Puis exécuter :
 
 ## TÉLÉCHARGER LE JEU
 
-[Télécharger le jeu en entier ici (v1.0)](https://mega.nz/file/M40njBSC#y13s695fb631OQKmV_lzmkk2s3Q75_KUKYXaaBqVYLU)
+[Télécharger le jeu en entier ici (v1.1)](https://mega.nz/file/QxtiyD6K#9eBE6Aauuq5ntHbnm7xXPN1bYLh3vUhLcDjklyiCucc)
 
 ## POUR LANCER LE JEU
 
@@ -58,7 +58,7 @@ Les ressources graphiques, musicales et sonores appartiennent à leurs auteurs r
 ---
 🇬🇧 English Version
 
-# C++/SDL2 Action RPG Starter Kit v1.0
+# C++/SDL2 Action RPG Starter Kit v1.1
 
 Project for creating a 2D Action-RPG game engine inspired by the French MMORPG *Slayers Online*  
 (offline version for now, it is not online yet).
@@ -87,7 +87,7 @@ Then run :
 
 ## DOWNLOAD THE GAME
 
-[Download the full game here (v1.0)](https://mega.nz/file/M40njBSC#y13s695fb631OQKmV_lzmkk2s3Q75_KUKYXaaBqVYLU)
+[Download the full game here (v1.1)](https://mega.nz/file/QxtiyD6K#9eBE6Aauuq5ntHbnm7xXPN1bYLh3vUhLcDjklyiCucc)
 
 ## HOW TO LAUNCH THE GAME
 
