@@ -29,7 +29,6 @@ namespace RenderMetrics {
 	inline constexpr int WH_5PERCENT  = Detail::wh(0.05);
 	inline constexpr int WH_8PERCENT  = Detail::wh(0.08);
 	inline constexpr int WH_20PERCENT = Detail::wh(0.20);
-	inline constexpr int WH_26PERCENT = Detail::wh(0.26);
 	inline constexpr int WH_37PERCENT = Detail::wh(0.37);
 	inline constexpr int WH_69PERCENT = Detail::wh(0.69);
 	inline constexpr int WH_94PERCENT = Detail::wh(0.94);

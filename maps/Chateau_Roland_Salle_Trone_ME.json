@@ -1,5 +1,5 @@
 {
-  "murs": [
+  "walls": [
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -23,26 +23,23 @@
     [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0]
   ],
-  "ensemblesEvents": [
+  "eventGroups": [
     {
-      "x": 8,
-      "y": 20,
+      "x": 8, "y": 20,
       "events": [
-        { "type": "TP", "xDst": 1, "yDst": 7, "carteDst": "Chateau_Roland_Cour_Interieure" }
+        {"type": "TP", "x": 1, "y": 7, "map": "Chateau_Roland_Cour_Interieure"}
       ]
     },
     {
-      "x": 9,
-      "y": 20,
+      "x": 9, "y": 20,
       "events": [
-        { "type": "TP", "xDst": 1, "yDst": 7, "carteDst": "Chateau_Roland_Cour_Interieure" }
+        {"type": "TP", "x": 1, "y": 7, "map": "Chateau_Roland_Cour_Interieure"}
       ]
     },
     {
-      "x": 10,
-      "y": 20,
+      "x": 10, "y": 20,
       "events": [
-        { "type": "TP", "xDst": 1, "yDst": 7, "carteDst": "Chateau_Roland_Cour_Interieure" }
+        {"type": "TP", "x": 1, "y": 7, "map": "Chateau_Roland_Cour_Interieure"}
       ]
     }
   ]

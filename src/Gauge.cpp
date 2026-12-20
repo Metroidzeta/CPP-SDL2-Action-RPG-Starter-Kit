@@ -12,15 +12,17 @@
  *
  * Coded with SDL2 (Simple DirectMedia Layer 2).
  */
-#include <functional> // std::hash
-#include <sstream> // std::ostringstream
 #include <cstdint> // std::int64_t
+#include <stdexcept>
+#include <functional> // std::hash
+#include <ostream>
+#include <sstream> // std::ostringstream
 
 #include "headers/Gauge.hpp"
 
 /** Constructeur **/
 Gauge::Gauge(int value, int max)
-	: value_(value), max_(max) {
+	 : value_(value), max_(max) {
 	if (max_ < 1) throw std::invalid_argument("Le max doit être >= 1");
 	if (value_ < 0 || value_ > max_) throw std::invalid_argument("La valeur doit être comprise entre 0 et " + std::to_string(max));
 }
@@ -32,12 +34,7 @@ void Gauge::add(int delta) noexcept {
 	value_ = static_cast<int>(result);
 }
 
-/** Operator==, hash(), toString() **/
-bool Gauge::operator==(const Gauge& other) const noexcept {
-	return value_ == other.value_
-		&& max_ == other.max_;
-}
-
+/** hash(), toString() **/
 std::size_t Gauge::hash() const noexcept {
 	return std::hash<int>()(value_) ^ (std::hash<int>()(max_) << 1);
 }

@@ -15,49 +15,53 @@
 #pragma once
 
 #include <stdexcept>
-#include <string>
-#include <format> // std::format
+#include <string> // comparaison et affichage des noms
+#include <format>
+#include <iostream> // std::cout
 
 #include "Event.hpp"
 #include "../headers/GameMap.hpp"
+#include "../headers/AudioManager.hpp"
 #include "../headers/Config.hpp"
 #include "../headers/GameContext.hpp"
+#include "../headers/Hero.hpp"
 
 /**
-* Événement de téléportation.
-* Stocke la carte de destination + les coordonnées x et y en pixels.
-*/
+ * Événement de téléportation.
+ * Stocke la carte de destination + les coordonnées x et y en pixels.
+ */
 class Event_TP final : public Event {
 private:
-	int xDst_, yDst_; // en pixels
-	GameMap& gameMapDst_;
+	int x_, y_; // en pixels
+	GameMap& gameMap_;
 
 public:
 	/** Constructeur **/
-	Event_TP(int xCellDst, int yCellDst, GameMap& gameMapDst): gameMapDst_(gameMapDst) {
-		if (xCellDst < 0 || xCellDst >= gameMapDst.getWidth() || yCellDst < 0 || yCellDst >= gameMapDst.getHeight()) {
+	Event_TP(int xCell, int yCell, GameMap& gameMap): gameMap_(gameMap) {
+		if (xCell < 0 || xCell >= gameMap.getWidth() || yCell < 0 || yCell >= gameMap.getHeight()) {
 			throw std::invalid_argument(std::format(
 				"Event_TP : coordonnées [{}, {}] hors limites dans la carte \"{}\"",
-				xCellDst, yCellDst, gameMapDst.getName()
+				xCell, yCell, gameMap.getName()
 			));
 		}
-		xDst_ = xCellDst * Config::CELL_SIZE; // vraie valeur de x : il faut multiplier par CELL_SIZE
-		yDst_ = yCellDst * Config::CELL_SIZE; // vraie valeur de y : il faut multiplier par CELL_SIZE
+		x_ = xCell * Config::CELL_SIZE; // vraie valeur de x : il faut multiplier par CELL_SIZE
+		y_ = yCell * Config::CELL_SIZE; // vraie valeur de y : il faut multiplier par CELL_SIZE
 	}
 
 	/** Autres méthodes **/
 	void execute(GameContext& gc) const override {
 		//damageVisible = 0;
-		gc.getAudioManager().playMusic(gameMapDst_.getMusic());
+		gc.getAudioManager().playMusic(gameMap_.getMusic());
 		Hero& hero = gc.getHero();
-		hero.setCurrentGameMap(gameMapDst_);
-		hero.updatePosition(xDst_, yDst_);
+		hero.setCurrentGameMap(gameMap_);
+		hero.updatePosition(x_, y_);
+		std::cout << "Teleportation de " << hero.getName() << " vers " << gameMap_.getName() << " " << hero.getPositionCellsString() << '\n';
 	}
 
 	bool operator==(const Event_TP& other) const noexcept {
-		return xDst_ == other.xDst_
-			&& yDst_ == other.yDst_
-			&& gameMapDst_.getName() == other.gameMapDst_.getName();
+		return x_ == other.x_
+			&& y_ == other.y_
+			&& gameMap_.getName() == other.gameMap_.getName();
 	}
 
 	bool operator!=(const Event_TP& other) const noexcept {

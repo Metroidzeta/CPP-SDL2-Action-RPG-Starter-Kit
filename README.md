@@ -4,7 +4,7 @@
 ---
 🇫🇷 Version Française
 
-# C++/SDL2 Action RPG Starter Kit v1.1
+# C++/SDL2 Action RPG Starter Kit v1.2
 Projet de création d'un moteur de jeu 2D Action-RPG inspiré du MMORPG français *Slayers Online*  
 (version offline pour le moment, il n'est pas en ligne).
 
@@ -13,7 +13,7 @@ Le moteur est entièrement conçu et codé en C++/SDL2 from scratch (de 0) par M
 ## POUR COMPILER LE PROGRAMME
 
 Tout d’abord compiler avec Windows (à partir du dossier racine) :
-```g++ -std=c++20 -Wall -Wextra -Wpedantic src/*.cpp src/loaders/*.cpp src/resources/*.cpp src/renderer/*.cpp -o prog.exe -Isrc -Isrc/loaders -Isrc/resources -Isrc/renderer -Iinclude -Llib -lmingw32 -lSDL2main -lSDL2 -lSDL2_ttf -lSDL2_mixer -lSDL2_image```
+```g++ -std=c++20 -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Wnon-virtual-dtor -Wformat=2 src/*.cpp src/loaders/*.cpp src/resources/*.cpp src/renderer/*.cpp -o prog.exe -Isrc -Isrc/loaders -Isrc/resources -Isrc/renderer -Iinclude -Llib -lmingw32 -lSDL2main -lSDL2 -lSDL2_ttf -lSDL2_mixer -lSDL2_image```
 
 Puis exécuter :
 ```./prog```  
@@ -32,7 +32,7 @@ Puis exécuter :
 
 ## TÉLÉCHARGER LE JEU
 
-[Télécharger le jeu en entier ici (v1.1)](https://mega.nz/file/QxtiyD6K#9eBE6Aauuq5ntHbnm7xXPN1bYLh3vUhLcDjklyiCucc)
+[Télécharger le jeu en entier ici (v1.2)]()
 
 ## POUR LANCER LE JEU
 
@@ -58,7 +58,7 @@ Les ressources graphiques, musicales et sonores appartiennent à leurs auteurs r
 ---
 🇬🇧 English Version
 
-# C++/SDL2 Action RPG Starter Kit v1.1
+# C++/SDL2 Action RPG Starter Kit v1.2
 
 Project for creating a 2D Action-RPG game engine inspired by the French MMORPG *Slayers Online*  
 (offline version for now, it is not online yet).
@@ -68,7 +68,7 @@ The engine is entirely designed and coded in C++/SDL2 from scratch (from 0) by M
 ## HOW TO COMPILE THE PROGRAM
 
 First, compile on Windows (from the project root folder) :
-```g++ -std=c++20 -Wall -Wextra -Wpedantic src/*.cpp src/loaders/*.cpp src/resources/*.cpp src/renderer/*.cpp -o prog.exe -Isrc -Isrc/loaders -Isrc/resources -Isrc/renderer -Iinclude -Llib -lmingw32 -lSDL2main -lSDL2 -lSDL2_ttf -lSDL2_mixer -lSDL2_image```
+```g++ -std=c++20 -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Wnon-virtual-dtor -Wformat=2 src/*.cpp src/loaders/*.cpp src/resources/*.cpp src/renderer/*.cpp -o prog.exe -Isrc -Isrc/loaders -Isrc/resources -Isrc/renderer -Iinclude -Llib -lmingw32 -lSDL2main -lSDL2 -lSDL2_ttf -lSDL2_mixer -lSDL2_image```
 
 Then run :
 ```./prog```
@@ -87,7 +87,7 @@ Then run :
 
 ## DOWNLOAD THE GAME
 
-[Download the full game here (v1.1)](https://mega.nz/file/QxtiyD6K#9eBE6Aauuq5ntHbnm7xXPN1bYLh3vUhLcDjklyiCucc)
+[Download the full game here (v1.2)]()
 
 ## HOW TO LAUNCH THE GAME
 

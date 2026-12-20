@@ -15,7 +15,7 @@
 #pragma once
 
 #include <string>
-#include <cstddef>
+#include <cstddef> // std::size_t
 #include <array>
 #include <SDL2/SDL.h>
 
@@ -42,10 +42,5 @@ public:
 	const std::string& getName() const noexcept { return name_; }
 
 	/** Méthodes utilitaires **/
-	void draw(SDL_Renderer* renderer, int numRegion, int x, int y, int size) const;
-
-	/** Operator ==, != et hash() **/
-	bool operator==(const Skin& other) const noexcept;
-	bool operator!=(const Skin& other) const noexcept { return !(*this == other); }
-	std::size_t hash() const noexcept;
+	void draw(SDL_Renderer* renderer, std::size_t regionIndex, int x, int y, int size) const;
 };

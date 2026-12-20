@@ -18,10 +18,12 @@
 
 #include "headers/RendererContext.hpp"
 #include "../resources/headers/Surface.hpp"
+#include "../resources/headers/Font.hpp"
+#include "../resources/headers/Texture.hpp"
 
 /** Constructeur **/
 RendererContext::RendererContext(SDL_Renderer* renderer, const Font& defaultFont, const Font& fpsFont, float scaleX, float scaleY)
-	: renderer_(renderer), defaultFont_(&defaultFont), fpsFont_(&fpsFont), scaleX_(scaleX), scaleY_(scaleY) {
+	 : renderer_(renderer), defaultFont_(&defaultFont), fpsFont_(&fpsFont), scaleX_(scaleX), scaleY_(scaleY) {
 	if (!renderer_) throw std::invalid_argument("RendererContext: renderer NULL");
 	if (SDL_SetRenderDrawBlendMode(renderer_, SDL_BLENDMODE_BLEND) != 0) {
 		throw std::runtime_error(std::format("Echec SDL_SetRenderDrawBlendMode : {}", SDL_GetError()));
@@ -43,8 +45,6 @@ void RendererContext::renderTextTexture(const Texture& texture, int x, int y) co
 
 /** Méthodes publiques - Méthodes de création **/
 Texture RendererContext::createTextureFromText(const Font& font, std::string_view text, SDL_Color color, int maxWidth) const {
-	if (text.empty()) throw std::invalid_argument("Texte vide");
-
 	Surface surface = maxWidth > 0
 		? Surface(font, text, color, maxWidth)
 		: Surface(font, text, color);

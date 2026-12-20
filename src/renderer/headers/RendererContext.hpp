@@ -21,8 +21,9 @@
 #include <cmath> // std::lround
 
 #include "../../headers/Config.hpp"
-#include "../../resources/headers/Font.hpp"
-#include "../../resources/headers/Texture.hpp"
+
+class Font;
+class Texture;
 
 class RendererContext final {
 private:

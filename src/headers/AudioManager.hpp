@@ -17,17 +17,17 @@
 #include <string>
 #include <unordered_map>
 
-#include "../resources/headers/Music.hpp"
-#include "../resources/headers/SoundEffect.hpp"
+class Music;
+class SoundEffect;
 
 class AudioManager final {
 private:
-	std::unordered_map<std::string, SoundEffect*> soundEffects_;
-	Music* currentMusic_ = nullptr;
+	std::unordered_map<std::string, const SoundEffect*> soundEffects_;
+	const Music* currentMusic_ = nullptr;
 
 public:
 	/** Constructeur **/
-	explicit AudioManager(std::unordered_map<std::string, SoundEffect*> soundEffects);
+	explicit AudioManager(std::unordered_map<std::string, const SoundEffect*> soundEffects);
 
 	/** Destructeur **/
 	~AudioManager() noexcept;
@@ -40,9 +40,16 @@ public:
 	AudioManager(AudioManager&&) = delete;
 	AudioManager& operator=(AudioManager&&) = delete;
 
+	/** Getters **/
 	const Music* getCurrentMusic() const noexcept { return currentMusic_; }
 
-	void playMusic(Music* music);
+	/** Méthodes utilitaires **/
+	void playMusic(const Music* music);
 	void stopMusic() noexcept;
+	void pauseMusic() noexcept;
+	void resumeMusic() noexcept;
+	bool isMusicPlaying() const noexcept;
+	bool isMusicPaused() const noexcept;
+
 	void playSound(const std::string& name);
 };

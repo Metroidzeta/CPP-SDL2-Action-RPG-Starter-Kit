@@ -23,10 +23,10 @@
 #include "Config.hpp"
 
 /**
- * Position 2D (x,y)
- * Utilisée pour le héros
+ * Position 2D (x,y).
+ * Utilisée pour le héros.
  */
-class Position {
+class Position final {
 private:
 	int x_, y_;
 
@@ -35,11 +35,13 @@ public:
 	Position(int x, int y) noexcept : x_(x), y_(y) {}
 
 	/** Getters **/
-	int getX() const noexcept { return x_; }
-	int getY() const noexcept { return y_; }
+	int getX()     const noexcept { return x_; }
+	int getY()     const noexcept { return y_; }
+	int getXCell() const noexcept { return x_ / Config::CELL_SIZE; }
+	int getYCell() const noexcept { return y_ / Config::CELL_SIZE; }
 
 	/** Setters **/
-	void set(int x, int y) noexcept { x_ = x; y_ = y; }
+	void set(int x, int y)    noexcept { x_ = x; y_ = y; }
 	void move(int dx, int dy) noexcept { x_ += dx; y_ += dy; }
 
 	/** Méthodes utilitaires **/
@@ -47,10 +49,10 @@ public:
 
 	/** ToString() **/
 	std::string toString()      const { return "(" + std::to_string(x_) + "," + std::to_string(y_) + ")"; }
-	std::string toStringCells() const { return "(" + std::to_string(x_ / Config::CELL_SIZE) + "," + std::to_string(y_ / Config::CELL_SIZE) + ")"; }
+	std::string toStringCells() const { return "(" + std::to_string(getXCell()) + "," + std::to_string(getYCell()) + ")"; }
 
 	/** Égalité **/
-	bool operator==(const Position& other) const noexcept { return x_ == other.x_ && y_ == other.y_; }
+	bool operator==(const Position&) const noexcept = default;
 };
 
 /** Opérateur d'affichage **/
@@ -65,9 +67,9 @@ namespace std {
 		std::size_t operator()(const Position& p) const noexcept {
 			std::size_t seed = std::hash<int>{}(p.getX());
 			seed ^= std::hash<int>{}(p.getY())
-				  + static_cast<std::size_t>(0x9e3779b9u)
-				  + (seed << 6)
-				  + (seed >> 2);
+				+ static_cast<std::size_t>(0x9e3779b9u)
+				+ (seed << 6)
+				+ (seed >> 2);
 
 			return seed;
 		}

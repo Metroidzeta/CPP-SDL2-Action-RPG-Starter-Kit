@@ -22,6 +22,8 @@ class Surface;
 class Texture final {
 private:
 	SDL_Texture* tex_ = nullptr;
+	int width_ = 0;
+	int height_ = 0;
 
 public:
 	/** Constructeurs **/

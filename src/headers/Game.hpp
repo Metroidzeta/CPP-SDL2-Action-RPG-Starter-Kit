@@ -18,9 +18,10 @@
 #include <string>
 #include <unordered_map>
 
-#include "Chipset.hpp"
+#include "Tileset.hpp"
 #include "Controls.hpp"
 #include "GameWindow.hpp"
+#include "EnemyData.hpp"
 #include "Skin.hpp"
 #include "../resources/headers/Texture.hpp"
 #include "../resources/headers/Font.hpp"
@@ -38,7 +39,7 @@
  */
 class Game final {
 private:
-	Controls& controls_ = Controls::getInstance();
+	Controls controls_;
 	GameWindow gameWindow_;
 
 	std::unordered_map<std::string, Texture> uiAssets_;
@@ -46,7 +47,8 @@ private:
 	std::unordered_map<std::string, Font> fonts_;
 	std::unordered_map<std::string, Music> musics_;
 	std::unordered_map<std::string, SoundEffect> soundEffects_;
-	std::unordered_map<std::string, Chipset> chipsets_;
+	std::unordered_map<std::string, Tileset> tilesets_;
+	std::unordered_map<std::string, EnemyData> enemiesData_;
 	std::unordered_map<std::string, GameMap> gameMaps_;
 
 	Hero hero_;
@@ -63,24 +65,24 @@ public:
 	Game& operator=(const Game&) = delete;
 
 	/** Getters **/
-	Skin& getSkin(const std::string& name) {
+	const Skin& getSkin(const std::string& name) const {
 		auto it = skins_.find(name);
 		if (it == skins_.end()) throw std::out_of_range("Skin introuvable : " + name);
 		return it->second;
 	}
-	Music& getMusic(const std::string& name) {
+	const Music& getMusic(const std::string& name) const {
 		auto it = musics_.find(name);
 		if (it == musics_.end()) throw std::out_of_range("Musique introuvable : " + name);
 		return it->second;
 	}
-	SoundEffect& getSoundEffect(const std::string& name) {
+	const SoundEffect& getSoundEffect(const std::string& name) const {
 		auto it = soundEffects_.find(name);
 		if (it == soundEffects_.end()) throw std::out_of_range("Bruitage introuvable : " + name);
 		return it->second;
 	}
-	Chipset& getChipset(const std::string& name) {
-		auto it = chipsets_.find(name);
-		if (it == chipsets_.end()) throw std::out_of_range("Chipset introuvable : " + name);
+	const Tileset& getTileset(const std::string& name) const {
+		auto it = tilesets_.find(name);
+		if (it == tilesets_.end()) throw std::out_of_range("Tileset introuvable : " + name);
 		return it->second;
 	}
 	GameMap& getGameMap(const std::string& name) {
@@ -91,7 +93,7 @@ public:
 
 	bool hasGameMap(const std::string& name) const { return gameMaps_.contains(name); }
 	bool hasMusic(const std::string& name)   const { return musics_.contains(name); }
-	bool hasChipset(const std::string& name) const { return chipsets_.contains(name); }
+	bool hasTileset(const std::string& name) const { return tilesets_.contains(name); }
 
 	/** Méthodes utilitaires **/
 	void play();

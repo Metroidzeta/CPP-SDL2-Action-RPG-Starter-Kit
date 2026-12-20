@@ -15,9 +15,9 @@
  * To compile on Windows : see README.md
  * To run : see README.md
  */
-#include <cstdlib>
+#include <cstdlib> // EXIT_SUCCESS, EXIT_FAILURE
 #include <exception>
-#include <iostream>
+#include <iostream> // std::cerr
 
 #include "headers/SDLContext.hpp"
 #include "headers/Game.hpp"

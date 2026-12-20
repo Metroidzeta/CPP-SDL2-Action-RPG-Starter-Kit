@@ -27,10 +27,15 @@ private:
 	SDL_Renderer* renderer_ = nullptr;
 	SDL_Texture* worldTarget1_ = nullptr;
 	SDL_Texture* worldTarget2_ = nullptr;
+	SDL_Rect worldViewport_{};
+	int targetWidth_ = 0, targetHeight_ = 0;
+	bool supersampled_ = false;
 	bool fullscreenEnabled_ = false;
 	bool vsyncEnabled_ = false;
 
 	void destroyResources() noexcept;
+	void prepareWorldTargets(float sourceScale);
+	void bindWorldTarget(SDL_Texture* target);
 	SDL_Rect getRenderViewport() const noexcept;
 
 public:
@@ -66,11 +71,11 @@ public:
 	void refreshPhysicalSize() noexcept;
 
 	/** Rendu **/
-	void beginWorld1Render() noexcept;
-	void flushWorld1Render() noexcept;
-	void beginWorld2Render() noexcept;
-	void flushWorld2Render() noexcept;
+	void beginWorld1Render(float sourceScale = 1.0f);
+	void flushWorld1Render();
+	void beginWorld2Render();
+	void flushWorld2Render();
 
-	void clear() noexcept;
-	void present() noexcept;
+	void clear();
+	void present();
 };

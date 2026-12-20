@@ -18,24 +18,32 @@
 #include <string>
 #include <unordered_map>
 #include <utility>
+#include <string_view>
 
+#include "Hero.hpp"
 #include "AudioManager.hpp"
 #include "Camera.hpp"
-#include "Hero.hpp"
+#include "Controls.hpp"
+#include "Config.hpp"
+#include "Util.hpp"
+
+class SoundEffect;
 
 class GameContext final {
 private:
 	Hero& hero_;
 	AudioManager audioManager_;
 	Camera camera_;
+	Controls& controls_;
 
 	std::u32string message_, lastMessage_;
-	std::size_t nbEventPass_ = 0;
+	std::string lastMessageUtf8_;
+	std::size_t eventIndex_ = 0;
 
 public:
 	/** Constructeur **/
-	GameContext(Hero& hero, std::unordered_map<std::string, SoundEffect*> soundEffects)
-		: hero_(hero), audioManager_(std::move(soundEffects)) {}
+	GameContext(Hero& hero, std::unordered_map<std::string, const SoundEffect*> soundEffects, Controls& controls)
+		 : hero_(hero), audioManager_(std::move(soundEffects)), controls_(controls) {}
 
 	/** Copie interdite **/
 	GameContext(const GameContext&) = delete;
@@ -46,16 +54,21 @@ public:
 	GameContext& operator=(GameContext&&) = delete;
 
 	/** Getters **/
-	Hero&                 getHero()              noexcept { return hero_; }
-	AudioManager&         getAudioManager()      noexcept { return audioManager_; }
-	Camera&               getCamera()            noexcept { return camera_; }
-	std::size_t           getNbEventPass() const noexcept { return nbEventPass_; }
-	std::u32string&       getMessage()           noexcept { return message_; }
-	const std::u32string& getLastMessage() const noexcept { return lastMessage_; }
+	Hero&                 getHero()                  noexcept { return hero_; }
+	AudioManager&         getAudioManager()          noexcept { return audioManager_; }
+	Camera&               getCamera()                noexcept { return camera_; }
+	std::size_t           getEventIndex()      const noexcept { return eventIndex_; }
+	const std::u32string& getMessage()         const noexcept { return message_; }
+	const std::u32string& getLastMessage()     const noexcept { return lastMessage_; }
+	std::string_view      getLastMessageUtf8() const noexcept { return lastMessageUtf8_; }
 
 	/** Méthodes utilitaires **/
-	void incrementNbEventPass() noexcept { ++nbEventPass_; }
-	void resetNbEventPass() noexcept { nbEventPass_ = 0; }
+	void setWritingMode(bool enabled) noexcept {
+		hero_.setWriting(enabled);
+		controls_.setTextInputEnabled(enabled);
+	}
+	void incrementEventIndex() noexcept { ++eventIndex_; }
+	void resetEventIndex() noexcept { eventIndex_ = 0; }
 
 	void resetCamera() noexcept {
 		camera_.setTarget(&hero_);
@@ -63,8 +76,15 @@ public:
 		camera_.sync(); // synchroniser la caméra pour empêcher un glissement
 	}
 
+	void appendMessage(std::u32string_view text) {
+		const std::size_t maxLength = static_cast<std::size_t>(Config::MSG_SIZE_MAX);
+		if (message_.size() >= maxLength) return;
+
+		message_.append(text.substr(0, maxLength - message_.size()));
+	}
+
 	void clearMessage() noexcept { message_.clear(); }
-	void saveMessage() { lastMessage_.clear(); lastMessage_.append(message_); }
-	void restoreLastMessage() { message_.clear(); message_.append(lastMessage_); }
-	void deleteLastCharacterMessage() { if (!message_.empty()) message_.pop_back(); }
+	void saveMessage() { lastMessage_ = message_; lastMessageUtf8_ = Util::utf32ToUtf8(lastMessage_); }
+	void restoreLastMessage() { message_ = lastMessage_; }
+	void deleteLastMessageCharacter() noexcept { if (!message_.empty()) message_.pop_back(); }
 };

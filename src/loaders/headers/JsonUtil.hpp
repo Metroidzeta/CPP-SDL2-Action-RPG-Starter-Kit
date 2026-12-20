@@ -14,18 +14,43 @@
  */
 #pragma once
 
+#include <utility> // std::in_range
+#include <filesystem>
+#include <string>
+#include <string_view>
 #include <nlohmann/json.hpp>
 
 namespace JsonUtil {
+	inline bool isValidInt(const nlohmann::json& value) {
+		if (!value.is_number_integer()) return false;
+
+		if (value.is_number_unsigned()) {
+			return std::in_range<int>(value.get<nlohmann::json::number_unsigned_t>());
+		}
+
+		return std::in_range<int>(value.get<nlohmann::json::number_integer_t>());
+	}
+
 	inline bool isIntKey(const nlohmann::json& obj, const char* key) {
-		return obj.contains(key) && obj.at(key).is_number_integer();
+		const auto it = obj.find(key);
+		return it != obj.end() && isValidInt(*it);
 	}
 
 	inline bool isStringKey(const nlohmann::json& obj, const char* key) {
-		return obj.contains(key) && obj.at(key).is_string();
+		const auto it = obj.find(key);
+		return it != obj.end() && it->is_string();
 	}
 
 	inline bool isArrayKey(const nlohmann::json& obj, const char* key) {
-		return obj.contains(key) && obj.at(key).is_array();
+		const auto it = obj.find(key);
+		return it != obj.end() && it->is_array();
+	}
+
+	inline std::string extractGameMapName(const std::filesystem::path& path, std::string_view suffix) {
+		const std::string fileName = path.filename().string();
+
+		return fileName.ends_with(suffix)
+			? fileName.substr(0, fileName.size() - suffix.size())
+			: fileName;
 	}
 }

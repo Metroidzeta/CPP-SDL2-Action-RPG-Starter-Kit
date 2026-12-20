@@ -14,9 +14,15 @@
  */
 #pragma once
 
-#include <array>
+#include <unordered_map>
+#include <span>
+#include <cstddef> // std::size_t
+#include <SDL2/SDL.h> // SDL_Rect
 
-class Camera;
+#include "../../headers/GameMap.hpp"
+#include "../../resources/headers/Texture.hpp"
+
+class Camera; // déclaration anticipée
 class Hero;
 class RendererContext;
 
@@ -25,22 +31,28 @@ class RendererContext;
  */
 class MapRenderer final {
 private:
-	static constexpr int X0 = 0, X1 = 1, Y0 = 2, Y1 = 3;
+	static constexpr std::size_t MAX_DAMAGE_CACHE_ENTRIES = 128;
 
-	Camera& camera_;
-	Hero& hero_;
+	const Camera& camera_;
+	const Hero& hero_;
 	RendererContext& ctx_;
+	GameMap::CellBounds bounds_{};
 
-	std::array<int, 4> bounds_{};
+	mutable std::unordered_map<int, Texture> redDamageCache_;
+	mutable std::unordered_map<int, Texture> whiteDamageCache_;
 
 public:
 	/** Constructeur **/
-	MapRenderer(Camera& camera, Hero& hero, RendererContext& ctx) noexcept;
+	MapRenderer(const Camera& camera, const Hero& hero, RendererContext& ctx) noexcept;
 
 	/** Calcule les bornes d'affichage visibles par la caméra. **/
 	void calculateDisplayBounds();
 
 	/** Affichage - Carte **/
-	void drawLayer(int layerIndex) const;
+	void drawLayer(std::size_t layerIndex) const;
 	void drawWalls() const;
+	void drawEnemies() const;
+	void drawDamage(int number, bool isCritical, double t, std::span<const SDL_Rect> enemyHitboxes) const;
+
+	void clearTextCache() noexcept;
 };

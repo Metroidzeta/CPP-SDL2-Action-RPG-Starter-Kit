@@ -15,25 +15,25 @@
 #pragma once
 
 #include <string_view>
+#include <span>
+#include <cstddef> // std::size_t
 #include <SDL2/SDL.h>
 
 #include "RendererContext.hpp"
 #include "MapRenderer.hpp"
 #include "HeroRenderer.hpp"
 #include "HudRenderer.hpp"
-#include "../../headers/Config.hpp"
-#include "../../headers/Camera.hpp"
-#include "../../headers/Hero.hpp"
-#include "../../resources/headers/Font.hpp"
-#include "../../resources/headers/Texture.hpp"
+
+class Camera;
+class Hero;
+class Font;
+class Texture;
 
 /**
  * Gestionnaire central de l'affichage du moteur de jeu.
  */
 class Renderer final {
 private:
-	inline static constexpr SDL_Rect BACKGROUND_RECT{0, 0, Config::WINDOW_WIDTH, Config::WINDOW_HEIGHT};
-
 	RendererContext ctx_;
 	MapRenderer mapRenderer_;
 	HeroRenderer heroRenderer_;
@@ -42,7 +42,7 @@ private:
 public:
 	/** Constructeur **/
 	Renderer(
-		SDL_Renderer* renderer, Camera& camera, Hero& hero, const Font& fpsFont, const Font& baseFont,
+		SDL_Renderer* renderer, const Camera& camera, const Hero& hero, const Font& fpsFont, const Font& baseFont,
 		const Texture& flasksTexture, const Texture& xpBarTexture, float scaleX, float scaleY
 	);
 
@@ -62,26 +62,28 @@ public:
 	void setWindowTransform(float scaleX, float scaleY, int offsetX, int offsetY) noexcept { ctx_.setWindowTransform(scaleX, scaleY, offsetX, offsetY); }
 
 	/** Reset **/
-	void clearTextCache() const;
-
-	/** Autres méthodes de dessin **/
-	void drawBlackBackground() const;
+	void clearTextCache();
 
 	/** Affichage - Interface **/
 	void drawComputePalette() const;
-	void drawFPS(double fpsResult) const;
+	void setFPSText(double fps);
+	void drawFPS() const;
+	void setAlignmentText(int alignment);
 	void drawAlignment() const;
 	void drawHpFlask(int flaskFrame) const;
 	void drawMpFlask(int flaskFrame) const;
 	void drawXpBar() const;
-	void drawTextInputBox(std::string_view message) const;
+	void setTextInputMessage(std::u32string_view message);
+	void drawTextInputBox() const;
 
 	/** Affichages - Interface menu **/
 	void drawNavigationMenu() const;
+	void updateStatsMenuTextures();
 	void drawStatsMenu() const;
 
 	/** Affichages - Messages **/
-	void drawEventMessage(std::string_view msg) const;
+	void setEventMessage(std::string_view msg);
+	void drawEventMessage() const;
 
 	/** Affichage - Héros **/
 	void drawHero() const;
@@ -91,6 +93,8 @@ public:
 
 	/** Affichage - Carte **/
 	void updateMapDisplayBounds();
-	void drawLayer(int layerIndex) const;
+	void drawLayer(std::size_t layerIndex) const;
 	void drawWalls() const;
+	void drawEnemies() const;
+	void drawDamage(int number, bool isCritical, double t, std::span<const SDL_Rect> enemyHitboxes) const;
 };

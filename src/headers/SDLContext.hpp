@@ -32,44 +32,45 @@ public:
 
 		SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "0"); // Pour ne pas avoir un jeu flou
 
-		if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) != 0) {
-			throw std::runtime_error(std::string("Echec SDL_Init : ") + SDL_GetError());
+		bool imageInitCalled = false;
+		bool ttfInitialized = false;
+		bool mixerInitCalled = false;
+
+		try {
+			if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) != 0) {
+				throw std::runtime_error(std::string("Echec SDL_Init : ") + SDL_GetError());
+			}
+
+			constexpr int imageFlags = IMG_INIT_PNG;
+			imageInitCalled = true;
+
+			if ((IMG_Init(imageFlags) & imageFlags) != imageFlags) { // init img
+				throw std::runtime_error(std::string("Echec IMG_Init : ") + IMG_GetError());
+			}
+
+			if (TTF_Init() != 0) { // init ttf
+				throw std::runtime_error(std::string("Echec TTF_Init : ") + TTF_GetError());
+			}
+
+			ttfInitialized = true;
+			constexpr int mixerFlags = MIX_INIT_MP3 | MIX_INIT_OGG;
+			mixerInitCalled = true;
+
+			if ((Mix_Init(mixerFlags) & mixerFlags) != mixerFlags) { // init mix
+				throw std::runtime_error(std::string("Echec Mix_Init : ") + Mix_GetError());
+			}
+
+			if (Mix_OpenAudio(MIX_DEFAULT_FREQUENCY, MIX_DEFAULT_FORMAT, MIX_DEFAULT_CHANNELS, 2048) != 0) { // init mixer audio
+				throw std::runtime_error(std::string("Echec Mix_OpenAudio : ") + Mix_GetError());
+			}
 		}
+		catch (...) {
+			if (mixerInitCalled) Mix_Quit();
+			if (ttfInitialized) TTF_Quit();
+			if (imageInitCalled) IMG_Quit();
 
-		constexpr int imageFlags = IMG_INIT_PNG;
-
-		if ((IMG_Init(imageFlags) & imageFlags) != imageFlags) {
-			const std::string imgError = IMG_GetError();
-			IMG_Quit();
 			SDL_Quit();
-			throw std::runtime_error("Echec IMG_Init : " + imgError);
-		}
-
-		if (TTF_Init() != 0) {
-			const std::string ttfError = TTF_GetError();
-			IMG_Quit();
-			SDL_Quit();
-			throw std::runtime_error("Echec TTF_Init : " + ttfError);
-		}
-
-		constexpr int mixerFlags = MIX_INIT_OGG;
-
-		if ((Mix_Init(mixerFlags) & mixerFlags) != mixerFlags) {
-			const std::string mixError = Mix_GetError();
-			Mix_Quit();
-			TTF_Quit();
-			IMG_Quit();
-			SDL_Quit();
-			throw std::runtime_error("Echec Mix_Init : " + mixError);
-		}
-
-		if (Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048) < 0) {
-			const std::string mixError = Mix_GetError();
-			Mix_Quit();
-			TTF_Quit();
-			IMG_Quit();
-			SDL_Quit();
-			throw std::runtime_error("Echec Mix_OpenAudio : " + mixError);
+			throw;
 		}
 	}
 

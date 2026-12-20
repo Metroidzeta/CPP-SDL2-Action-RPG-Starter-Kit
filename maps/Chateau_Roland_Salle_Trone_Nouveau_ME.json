@@ -1,5 +1,5 @@
 {
-  "murs": [
+  "walls": [
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -24,33 +24,29 @@
     [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0]
   ],
-  "ensemblesEvents": [
+  "eventGroups": [
     {
-      "x": 8,
-      "y": 6,
+      "x": 8, "y": 6,
       "events": [
-        { "type": "LVLUP" }
+        {"type": "LVL_UP"}
       ]
     },
     {
-      "x": 8,
-      "y": 21,
+      "x": 8, "y": 21,
       "events": [
-        { "type": "TP", "xDst": 7, "yDst": 4, "carteDst": "Chateau_Roland_Etage_01" }
+        {"type": "TP", "x": 7, "y": 4, "map": "Chateau_Roland_Etage_01"}
       ]
     },
     {
-      "x": 9,
-      "y": 21,
+      "x": 9, "y": 21,
       "events": [
-        { "type": "TP", "xDst": 7, "yDst": 4, "carteDst": "Chateau_Roland_Etage_01" }
+        {"type": "TP", "x": 7, "y": 4, "map": "Chateau_Roland_Etage_01"}
       ]
     },
     {
-      "x": 10,
-      "y": 21,
+      "x": 10, "y": 21,
       "events": [
-        { "type": "TP", "xDst": 7, "yDst": 4, "carteDst": "Chateau_Roland_Etage_01" }
+        {"type": "TP", "x": 7, "y": 4, "map": "Chateau_Roland_Etage_01"}
       ]
     }
   ]

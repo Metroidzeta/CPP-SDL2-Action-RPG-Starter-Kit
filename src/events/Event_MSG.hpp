@@ -28,14 +28,14 @@ private:
 
 public:
 	/** Constructeur **/
-	explicit Event_MSG(std::string msg): msg_(std::move(msg)) { if (msg_.empty() || Util::isBlank(msg_)) throw std::invalid_argument("Message de l'Event_MSG vide"); }
+	explicit Event_MSG(std::string msg): msg_(std::move(msg)) {
+		if (Util::isBlank(msg_)) throw std::invalid_argument("Message de l'Event_MSG vide");
+		if (msg_.find('\0') != std::string::npos) throw std::invalid_argument("Message de l'Event_MSG contenant un caractère nul");
+	}
 
 	/** Getters **/
 	const std::string& getMessage() const noexcept { return msg_; }
 
 	/** Autres méthodes **/
-	void execute(GameContext& gc) const override {
-		gc.getHero().setIsWriting(false);
-		//clearMessage();
-	}
+	void execute(GameContext& gc) const override { gc.setWritingMode(false); }
 };

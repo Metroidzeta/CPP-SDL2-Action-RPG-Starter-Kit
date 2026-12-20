@@ -15,10 +15,12 @@
 #pragma once
 
 #include <string_view>
+#include <string>
 #include <optional>
 
 #include "../../resources/headers/Texture.hpp"
 
+class Camera;
 class Hero;
 class RendererContext;
 
@@ -34,7 +36,12 @@ private:
 	mutable int heroNameTextWidth_ = 0;
 	mutable int heroNameTextHeight_ = 0;
 
-	Hero& hero_;
+	mutable std::optional<Texture> overheadMessageTexture_;
+	mutable std::string overheadMessageText_;
+	mutable int overheadMessageMaxWidth_ = 0;
+
+	const Camera& camera_;
+	const Hero& hero_;
 	RendererContext& ctx_;
 
 	/** Méthodes privées **/
@@ -42,10 +49,10 @@ private:
 
 public:
 	/** Constructeur **/
-	HeroRenderer(Hero& hero, RendererContext& ctx) noexcept;
+	HeroRenderer(const Camera& camera, const Hero& hero, RendererContext& ctx) noexcept;
 
 	/** Méthodes publiques (Reset) **/
-	void clearTextCache() const;
+	void clearTextCache() const noexcept;
 
 	/** Affichage - Héros **/
 	void drawHero() const;

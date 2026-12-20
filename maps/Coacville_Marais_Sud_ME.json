@@ -1,5 +1,5 @@
 {
-  "murs": [
+  "walls": [
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -19,19 +19,17 @@
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0],
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
   ],
-  "ensemblesEvents": [
+  "eventGroups": [
     {
-      "x": 8,
-      "y": 5,
+      "x": 8, "y": 5,
       "events": [
-        { "type": "TP", "xDst": 17, "yDst": 38, "carteDst": "Coacville_Marecage_Sud" }
+        {"type": "TP", "x": 17, "y": 38, "map": "Coacville_Marecage_Sud"}
       ]
     },
     {
-      "x": 0,
-      "y": 15,
+      "x": 0, "y": 15,
       "events": [
-        { "type": "TP", "xDst": 68, "yDst": 42, "carteDst": "Marais_Coacville" }
+        {"type": "TP", "x": 68, "y": 42, "map": "Marais_Coacville"}
       ]
     }
   ]

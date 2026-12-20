@@ -13,7 +13,6 @@
  * Coded with SDL2 (Simple DirectMedia Layer 2).
  */
 #include <stdexcept>
-#include <functional> // std::hash
 #include <format> // std::format
 
 #include "headers/Config.hpp"
@@ -22,23 +21,21 @@
 
 namespace {
 	std::string validateFileName(const std::string& fileName) {
-		if (fileName.empty() || Util::isBlank(fileName)) {
-			throw std::invalid_argument("Nom du fichier de la skin vide");
-		}
+		if (Util::isBlank(fileName)) throw std::invalid_argument("Nom du fichier de la skin vide");
 		return fileName;
 	}
 }
 
 /** Constructeur **/
 Skin::Skin(SDL_Renderer* renderer, const std::string& fileName)
-	: name_(validateFileName(fileName)), texture_(renderer, std::string(Config::SKINS_DIRECTORY) + '/' + fileName) {
+	 : name_(validateFileName(fileName)), texture_(renderer, std::string(Config::SKINS_DIRECTORY) + '/' + fileName) {
 	const int minWidth = COLS * REGION_WIDTH;
 	const int minHeight = ROWS * REGION_HEIGHT;
 
 	// On récupère la taille réelle de l'image
 	int width = 0, height = 0;
 	texture_.querySize(width, height);
-	if (width < minWidth || height < minHeight) { 
+	if (width < minWidth || height < minHeight) {
 		throw std::runtime_error(std::format(
 			"Dimensions de skin invalides : {}x{} (minimum {}x{} pixels)",
 			width, height, minWidth, minHeight
@@ -47,31 +44,21 @@ Skin::Skin(SDL_Renderer* renderer, const std::string& fileName)
 
 	for (int i = 0; i < ROWS; ++i) {
 		const int y = i * REGION_HEIGHT;
-		const int lineIndex = i * COLS;
+		const int rowIndex = i * COLS;
 		for (int j = 0; j < COLS; ++j) {
-			regions_[lineIndex + j] = { j * REGION_WIDTH, y, REGION_WIDTH, REGION_HEIGHT };
+			const auto index = static_cast<std::size_t>(rowIndex + j);
+			regions_[index] = {j * REGION_WIDTH, y, REGION_WIDTH, REGION_HEIGHT};
 		}
 	}
 }
 
 /** Affichage **/
-void Skin::draw(SDL_Renderer* renderer, int numRegion, int x, int y, int size) const {
+void Skin::draw(SDL_Renderer* renderer, std::size_t regionIndex, int x, int y, int size) const {
 	if (!renderer) throw std::invalid_argument("Renderer NULL");
-	if (numRegion < 0 || numRegion >= TOTAL_REGIONS) throw std::out_of_range("Indice region invalide: " + std::to_string(numRegion));
+	if (regionIndex >= regions_.size()) throw std::out_of_range("Indice region skin invalide : " + std::to_string(regionIndex));
 
-	SDL_Rect dst{ x, y, size, size };
-	if (SDL_RenderCopy(renderer, texture_.get(), &regions_[numRegion], &dst) != 0) {
+	const SDL_Rect dst{x, y, size, size};
+	if (SDL_RenderCopy(renderer, texture_.get(), &regions_[regionIndex], &dst) != 0) {
 		throw std::runtime_error(std::string("Echec SDL_RenderCopy: ") + SDL_GetError());
 	}
-}
-
-/** Operator== et hash() **/
-bool Skin::operator==(const Skin& other) const noexcept {
-	return name_ == other.name_
-		&& texture_.get() == other.texture_.get();
-}
-
-std::size_t Skin::hash() const noexcept {
-	return std::hash<std::string>()(name_)
-		^ (std::hash<void*>()(texture_.get()) << 1);
 }

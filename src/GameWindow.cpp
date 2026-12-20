@@ -14,11 +14,16 @@
  */
 #include "headers/GameWindow.hpp"
 
-#include <stdexcept>
 #include <algorithm> // std::min
 #include <cmath> // std::lround
+#include <memory> // std::unique_ptr
+#include <stdexcept>
 
 namespace {
+	void checkSDL(int result, const char* operation) {
+		if (result != 0) throw std::runtime_error(std::string(operation) + " : " + SDL_GetError());
+	}
+
 	float getDpiScale([[maybe_unused]] int displayIndex) noexcept {
 #ifdef _WIN32 // Windows only
 		float ddpi = 96.0f;
@@ -40,85 +45,36 @@ GameWindow::GameWindow(const std::string& title, int width, int height, bool ful
 	if (title.empty()) throw std::invalid_argument("Titre de fenêtre vide");
 	if (width <= 0 || height <= 0) throw std::invalid_argument("Dimensions de fenêtre invalides");
 
-	Uint32 windowFlags = SDL_WINDOW_SHOWN | SDL_WINDOW_ALLOW_HIGHDPI;
-	if (fullscreen) { windowFlags |= SDL_WINDOW_FULLSCREEN_DESKTOP; }
+	try {
+		Uint32 windowFlags = SDL_WINDOW_SHOWN | SDL_WINDOW_ALLOW_HIGHDPI;
+		if (fullscreen) windowFlags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
 
-	const int physicalWidth = toPhysicalSize(width_, 0), physicalHeight = toPhysicalSize(height_, 0);
-	window_ = SDL_CreateWindow(title_.c_str(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, physicalWidth, physicalHeight, windowFlags);
-	if (!window_) throw std::runtime_error(std::string("Echec SDL_CreateWindow: ") + SDL_GetError());
+		const int physicalWidth = toPhysicalSize(width_, 0);
+		const int physicalHeight = toPhysicalSize(height_, 0);
 
-	Uint32 rendererFlags = SDL_RENDERER_ACCELERATED | SDL_RENDERER_TARGETTEXTURE;
-	if (vsyncEnabled_) { rendererFlags |= SDL_RENDERER_PRESENTVSYNC; }
+		window_ = SDL_CreateWindow(title_.c_str(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, physicalWidth, physicalHeight, windowFlags);
+		if (!window_) throw std::runtime_error(std::string("Echec SDL_CreateWindow: ") + SDL_GetError());
 
-	renderer_ = SDL_CreateRenderer(window_, -1, rendererFlags);
-	if (!renderer_) {
-		const std::string sdlError = SDL_GetError();
-		SDL_DestroyWindow(window_);
-		window_ = nullptr;
-		throw std::runtime_error("Echec SDL_CreateRenderer : " + sdlError);
+		Uint32 rendererFlags = SDL_RENDERER_ACCELERATED | SDL_RENDERER_TARGETTEXTURE;
+		if (vsyncEnabled_) rendererFlags |= SDL_RENDERER_PRESENTVSYNC;
+
+		renderer_ = SDL_CreateRenderer(window_, -1, rendererFlags);
+		if (!renderer_) throw std::runtime_error(std::string("Echec SDL_CreateRenderer : ") + SDL_GetError());
+
+		// Blending alpha par défaut
+		checkSDL(SDL_SetRenderDrawBlendMode(renderer_, SDL_BLENDMODE_BLEND), "SDL_SetRenderDrawBlendMode");
 	}
-
-	worldTarget1_ = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, width_, height_);
-	if (!worldTarget1_) {
-		const std::string sdlError = SDL_GetError();
-		SDL_DestroyRenderer(renderer_);
-		SDL_DestroyWindow(window_);
-		renderer_ = nullptr;
-		window_ = nullptr;
-		throw std::runtime_error("Echec SDL_CreateTexture worldTarget1 : " + sdlError);
-	}
-
-	worldTarget2_ = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, width_, height_);
-	if (!worldTarget2_) {
-		const std::string sdlError = SDL_GetError();
-		SDL_DestroyTexture(worldTarget1_);
-		SDL_DestroyRenderer(renderer_);
-		SDL_DestroyWindow(window_);
-		worldTarget1_ = nullptr;
-		renderer_ = nullptr;
-		window_ = nullptr;
-		throw std::runtime_error("Echec SDL_CreateTexture worldTarget2 : " + sdlError);
-	}
-
-	if (SDL_SetTextureScaleMode(worldTarget1_, SDL_ScaleModeNearest) != 0) {
-		const std::string sdlError = SDL_GetError();
+	catch (...) {
 		destroyResources();
-		throw std::runtime_error("Echec SDL_SetTextureScaleMode worldTarget1 : " + sdlError);
+		throw;
 	}
-
-	if (SDL_SetTextureScaleMode(worldTarget2_, SDL_ScaleModeNearest) != 0) {
-		const std::string sdlError = SDL_GetError();
-		destroyResources();
-		throw std::runtime_error("Echec SDL_SetTextureScaleMode worldTarget2 : " + sdlError);
-	}
-
-	if (SDL_SetTextureBlendMode(worldTarget2_, SDL_BLENDMODE_BLEND) != 0) {
-		const std::string sdlError = SDL_GetError();
-		destroyResources();
-		throw std::runtime_error("Echec SDL_SetTextureBlendMode worldTarget2 : " + sdlError);
-	}
-
-	// Blending alpha par défaut
-	if (SDL_SetRenderDrawBlendMode(renderer_, SDL_BLENDMODE_BLEND) != 0) {
-		const std::string sdlError = SDL_GetError();
-		destroyResources();
-		throw std::runtime_error("Echec SDL_SetRenderDrawBlendMode : " + sdlError);
-	}
-}
-
-/** Destructeur **/
-GameWindow::~GameWindow() noexcept {
-	SDL_DestroyTexture(worldTarget1_);
-	SDL_DestroyTexture(worldTarget2_);
-	SDL_DestroyRenderer(renderer_);
-	SDL_DestroyWindow(window_);
 }
 
 void GameWindow::destroyResources() noexcept {
-	SDL_DestroyTexture(worldTarget2_);
-	SDL_DestroyTexture(worldTarget1_);
-	SDL_DestroyRenderer(renderer_);
-	SDL_DestroyWindow(window_);
+	if (worldTarget2_) SDL_DestroyTexture(worldTarget2_);
+	if (worldTarget1_) SDL_DestroyTexture(worldTarget1_);
+	if (renderer_) SDL_DestroyRenderer(renderer_);
+	if (window_) SDL_DestroyWindow(window_);
 
 	worldTarget2_ = nullptr;
 	worldTarget1_ = nullptr;
@@ -126,10 +82,15 @@ void GameWindow::destroyResources() noexcept {
 	window_ = nullptr;
 }
 
+/** Destructeur **/
+GameWindow::~GameWindow() noexcept {
+	destroyResources();
+}
+
 /** Getters **/
 SDL_Rect GameWindow::getRenderViewport() const noexcept {
 	int outputWidth = 0, outputHeight = 0;
-	if (!renderer_ || SDL_GetRendererOutputSize(renderer_, &outputWidth, &outputHeight) != 0) {
+	if (!renderer_ || SDL_GetRendererOutputSize(renderer_, &outputWidth, &outputHeight) != 0 || outputWidth <= 0 || outputHeight <= 0) {
 		return SDL_Rect{0, 0, width_, height_};
 	}
 
@@ -138,8 +99,8 @@ SDL_Rect GameWindow::getRenderViewport() const noexcept {
 		static_cast<float>(outputHeight) / static_cast<float>(height_)
 	);
 
-	const int renderWidth = static_cast<int>(std::lround(width_ * scale));
-	const int renderHeight = static_cast<int>(std::lround(height_ * scale));
+	const int renderWidth = static_cast<int>(std::lround(static_cast<double>(width_) * scale));
+	const int renderHeight = static_cast<int>(std::lround(static_cast<double>(height_) * scale));
 	const int offsetX = (outputWidth - renderWidth) / 2;
 	const int offsetY = (outputHeight - renderHeight) / 2;
 
@@ -158,11 +119,11 @@ int GameWindow::getOffsetY() const noexcept { return getRenderViewport().y; }
 void GameWindow::setTitle(const std::string& title) {
 	if (title.empty()) throw std::invalid_argument("Titre de fenêtre vide");
 	title_ = title;
-	if (window_) SDL_SetWindowTitle(window_, title_.c_str());
+	SDL_SetWindowTitle(window_, title_.c_str());
 }
 
 void GameWindow::setFullscreen(bool enabled) {
-    if (!window_ || fullscreenEnabled_ == enabled) return;
+	if (fullscreenEnabled_ == enabled) return;
 	const Uint32 flags = enabled ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0;
 	if (SDL_SetWindowFullscreen(window_, flags) != 0) {
 		throw std::runtime_error(std::string("Echec SDL_SetWindowFullscreen : ") + SDL_GetError());
@@ -172,52 +133,107 @@ void GameWindow::setFullscreen(bool enabled) {
 }
 
 void GameWindow::refreshPhysicalSize() noexcept {
-	if (!window_ || fullscreenEnabled_) return;
+	if (fullscreenEnabled_) return;
 	int displayIndex = SDL_GetWindowDisplayIndex(window_);
-    if (displayIndex < 0) displayIndex = 0;
+	if (displayIndex < 0) displayIndex = 0;
 	const int physicalWidth = toPhysicalSize(width_, displayIndex), physicalHeight = toPhysicalSize(height_, displayIndex);
 	SDL_SetWindowSize(window_, physicalWidth, physicalHeight);
 }
 
 /** Rendu **/
-void GameWindow::beginWorld1Render() noexcept {
-	if (!renderer_ || !worldTarget1_) return;
-	SDL_SetRenderTarget(renderer_, worldTarget1_); // On dessine sur worldTarget1
-	SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255); // noir par défaut
-	SDL_RenderClear(renderer_);
+void GameWindow::prepareWorldTargets(float sourceScale) {
+	worldViewport_ = getRenderViewport();
+
+	const bool hd = sourceScale > 1.0f;
+	const float outputScale = static_cast<float>(worldViewport_.h) / static_cast<float>(height_);
+
+	// Supersampling si la réduction dépasse un facteur 2
+	const bool supersample = hd && sourceScale > 2.0f * outputScale;
+	const int factor = supersample ? 2 : 1;
+
+	const int w = hd ? worldViewport_.w * factor : width_;
+	const int h = hd ? worldViewport_.h * factor : height_;
+
+	// Évite de recréer inutilement les textures à chaque frame
+	if (w == targetWidth_ && h == targetHeight_ && supersample == supersampled_) return;
+
+	using TextureGuard = std::unique_ptr<SDL_Texture, decltype(&SDL_DestroyTexture)>;
+
+	const auto makeTarget = [this, w, h, supersample]() {
+		TextureGuard target(SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, w, h), &SDL_DestroyTexture);
+		if (!target) throw std::runtime_error(std::string("Echec SDL_CreateTexture pour le monde : ") + SDL_GetError());
+
+		const auto filter = supersample ? SDL_ScaleModeLinear : SDL_ScaleModeNearest;
+		checkSDL(SDL_SetTextureScaleMode(target.get(), filter), "SDL_SetTextureScaleMode monde");
+
+		return target;
+	};
+
+	auto first = makeTarget();
+	auto second = makeTarget();
+
+	// Alpha prémultiplié pour la seconde couche
+	const SDL_BlendMode premultipliedAlpha = SDL_ComposeCustomBlendMode(
+		SDL_BLENDFACTOR_ONE, SDL_BLENDFACTOR_ONE_MINUS_SRC_ALPHA, SDL_BLENDOPERATION_ADD,
+		SDL_BLENDFACTOR_ONE, SDL_BLENDFACTOR_ONE_MINUS_SRC_ALPHA, SDL_BLENDOPERATION_ADD
+	);
+
+	checkSDL(SDL_SetTextureBlendMode(second.get(), premultipliedAlpha), "SDL_SetTextureBlendMode worldTarget2");
+	if (worldTarget1_) SDL_DestroyTexture(worldTarget1_);
+	if (worldTarget2_) SDL_DestroyTexture(worldTarget2_);
+
+	worldTarget1_ = first.release();
+	worldTarget2_ = second.release();
+
+	targetWidth_ = w;
+	targetHeight_ = h;
+	supersampled_ = supersample;
 }
 
-void GameWindow::flushWorld1Render() noexcept {
-	if (!renderer_ || !worldTarget1_) return;
-	SDL_SetRenderTarget(renderer_, nullptr); // On dessine sur la fenêtre directement
-	SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255); // noir par défaut
-	SDL_RenderClear(renderer_);
+void GameWindow::bindWorldTarget(SDL_Texture* target) {
+	checkSDL(SDL_SetRenderTarget(renderer_, target), "SDL_SetRenderTarget world");
 
-	const SDL_Rect dst = getRenderViewport();
-	SDL_RenderCopy(renderer_, worldTarget1_, nullptr, &dst); // Rendu de worldTarget1 dans la fenêtre
+	const float sx = static_cast<float>(targetWidth_) / static_cast<float>(width_);
+	const float sy = static_cast<float>(targetHeight_) / static_cast<float>(height_);
+
+	checkSDL(SDL_RenderSetScale(renderer_, sx, sy), "SDL_RenderSetScale world");
 }
 
-void GameWindow::beginWorld2Render() noexcept {
-	if (!renderer_ || !worldTarget2_) return;
-	SDL_SetRenderTarget(renderer_, worldTarget2_); // On dessine sur worldTarget2
-	SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 0); // noir transparent par défaut
-	SDL_RenderClear(renderer_);
+void GameWindow::beginWorld1Render(float sourceScale) {
+	if (!renderer_) throw std::logic_error("Renderer non initialise");
+	prepareWorldTargets(sourceScale);
+	bindWorldTarget(worldTarget1_); // On dessine sur worldTarget1
+	checkSDL(SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255), "SDL_SetRenderDrawColor"); // noir par défaut
+	checkSDL(SDL_RenderClear(renderer_), "SDL_RenderClear worldTarget1");
 }
 
-void GameWindow::flushWorld2Render() noexcept {
-	if (!renderer_ || !worldTarget2_) return;
-	SDL_SetRenderTarget(renderer_, nullptr); // On dessine sur la fenêtre directement
-
-	const SDL_Rect dst = getRenderViewport();
-	SDL_RenderCopy(renderer_, worldTarget2_, nullptr, &dst); // Rendu de worldTarget2 dans la fenêtre
+void GameWindow::flushWorld1Render() {
+	if (!renderer_ || !worldTarget1_) throw std::logic_error("Renderer ou worldTarget1 non initialise");
+	checkSDL(SDL_SetRenderTarget(renderer_, nullptr), "SDL_SetRenderTarget fenetre"); // On dessine sur la fenêtre directement
+	checkSDL(SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255), "SDL_SetRenderDrawColor"); // noir par défaut
+	checkSDL(SDL_RenderClear(renderer_), "SDL_RenderClear fenetre");
+	checkSDL(SDL_RenderCopy(renderer_, worldTarget1_, nullptr, &worldViewport_), "SDL_RenderCopy worldTarget1"); // Rendu de worldTarget1 dans la fenêtre
 }
 
-void GameWindow::clear() noexcept {
-	if (!renderer_) return;
-	SDL_RenderClear(renderer_);
+void GameWindow::beginWorld2Render() {
+	if (!renderer_ || !worldTarget2_) throw std::logic_error("Renderer ou worldTarget2 non initialise");
+	bindWorldTarget(worldTarget2_); // On dessine sur worldTarget2
+	checkSDL(SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 0), "SDL_SetRenderDrawColor"); // noir transparent par défaut
+	checkSDL(SDL_RenderClear(renderer_), "SDL_RenderClear worldTarget2");
 }
 
-void GameWindow::present() noexcept {
-	if (!renderer_) return;
+void GameWindow::flushWorld2Render() {
+	if (!renderer_ || !worldTarget2_) throw std::logic_error("Renderer ou worldTarget2 non initialise");
+	checkSDL(SDL_SetRenderTarget(renderer_, nullptr), "SDL_SetRenderTarget fenetre"); // On dessine sur la fenêtre directement
+	checkSDL(SDL_RenderCopy(renderer_, worldTarget2_, nullptr, &worldViewport_), "SDL_RenderCopy worldTarget2"); // Rendu de worldTarget2 dans la fenêtre
+}
+
+void GameWindow::clear() {
+	if (!renderer_) throw std::logic_error("Renderer non initialise");
+	checkSDL(SDL_RenderClear(renderer_), "SDL_RenderClear");
+}
+
+void GameWindow::present() {
+	if (!renderer_) throw std::logic_error("Renderer non initialise");
 	SDL_RenderPresent(renderer_);
 }

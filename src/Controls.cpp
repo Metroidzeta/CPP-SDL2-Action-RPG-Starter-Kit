@@ -12,80 +12,115 @@
  *
  * Coded with SDL2 (Simple DirectMedia Layer 2).
  */
-#include "headers/Config.hpp"
+#include <optional>
+
+#include "headers/Util.hpp"
 #include "headers/Controls.hpp"
-#include "headers/Hero.hpp"
 
-/** Récupération de l'instance unique (singleton) **/
-Controls& Controls::getInstance() {
-	static Controls instance;
-	return instance;
+namespace {
+	using GameKey = Controls::GameKey;
 }
 
-void Controls::setTargets(Hero* hero, std::u32string* message) noexcept {
-	hero_ = hero;
-	message_ = message;
+/** Conversion des codes SDL en commandes du jeu. */
+constexpr std::optional<GameKey> fromSDLKey(SDL_Keycode key) noexcept {
+	switch (key) {
+		case SDLK_UP:        return GameKey::UP;
+		case SDLK_DOWN:      return GameKey::DOWN;
+		case SDLK_LEFT:      return GameKey::LEFT;
+		case SDLK_RIGHT:     return GameKey::RIGHT;
+		case SDLK_a:         return GameKey::A;
+		case SDLK_b:         return GameKey::B;
+		case SDLK_q:         return GameKey::Q;
+		case SDLK_s:         return GameKey::S;
+		case SDLK_SPACE:     return GameKey::SPACE;
+		case SDLK_RETURN:    return GameKey::ENTER;
+		case SDLK_ESCAPE:    return GameKey::ESCAPE;
+		case SDLK_BACKSPACE: return GameKey::BACKSPACE;
+		case SDLK_F1:        return GameKey::F1;
+		case SDLK_F3:        return GameKey::F3;
+		case SDLK_F5:        return GameKey::F5;
+		default:             return std::nullopt;
+	}
 }
 
-/** Mapping KeyCode -> GameKey **/
-const std::unordered_map<SDL_Keycode, Controls::GameKey> Controls::keyMap = {
-	{SDLK_UP,        GameKey::UP},
-	{SDLK_DOWN,      GameKey::DOWN},
-	{SDLK_LEFT,      GameKey::LEFT},
-	{SDLK_RIGHT,     GameKey::RIGHT},
-	{SDLK_a,         GameKey::A},
-	{SDLK_b,         GameKey::B},
-	{SDLK_q,         GameKey::Q},
-	{SDLK_s,         GameKey::S},
-	{SDLK_SPACE,     GameKey::SPACE},
-	{SDLK_RETURN,    GameKey::ENTER},
-	{SDLK_ESCAPE,    GameKey::ESCAPE},
-	{SDLK_BACKSPACE, GameKey::BACK_SPACE},
-	{SDLK_F1,        GameKey::F1},
-	{SDLK_F3,        GameKey::F3},
-	{SDLK_F5,        GameKey::F5}
-};
+/** Collecte les événements SDL2. */
+void Controls::handleEvent(const SDL_Event& event) {
+	if (event.type == SDL_KEYDOWN || event.type == SDL_KEYUP) { // Si une touche est pressée ou relâchée
+		const auto key = fromSDLKey(event.key.keysym.sym);
+		if (!key) return;
 
-bool Controls::isPressed(GameKey key) const noexcept { return states_.contains(key); } // Vérifie si une touche est enfoncée
-void Controls::consume(GameKey key) noexcept { states_.erase(key); } // Consomme une touche en la retirant de l’ensemble des touches pressées
+		KeyState& state = pendingStates_[toIndex(*key)];
 
-char32_t Controls::decodeUTF8(const char* bytes) noexcept {
-	const unsigned char c = bytes[0];
+		if (event.type == SDL_KEYDOWN) { // Si une touche est pressée
+			const bool repeat = event.key.repeat != 0;
 
-	if (c < 0x80) return c; // 1 octet
+			if (!repeat && !state.held) {
+				state.pressed = true;
+			}
 
-	if ((c & 0xE0) == 0xC0) // 2 octets
-		return ((c & 0x1F) << 6) | (bytes[1] & 0x3F);
+			// Enregistrer chaque suppression, répétitions comprises.
+			if (textInputEnabled_ && *key == GameKey::BACKSPACE) {
+				pendingTextInputOperations_.push_back({TextInputAction::BACKSPACE});
+			}
 
-	if ((c & 0xF0) == 0xE0) // 3 octets
-		return ((c & 0x0F) << 12)
-			 | ((bytes[1] & 0x3F) << 6)
-			 |  (bytes[2] & 0x3F);
+			state.held = true;
+		} else {
+			if (state.held) {
+				state.released = true;
+			}
 
-	if ((c & 0xF8) == 0xF0) // 4 octets
-		return ((c & 0x07) << 18)
-			 | ((bytes[1] & 0x3F) << 12)
-			 | ((bytes[2] & 0x3F) << 6)
-			 |  (bytes[3] & 0x3F);
+			state.held = false;
+		}
+	} else if (event.type == SDL_TEXTINPUT && textInputEnabled_) {
+		for (const char32_t ch : Util::utf8ToUtf32(event.text.text)) {
+			if (ch < 32 || (ch >= 127 && ch <= 159)) continue; // caractère UTF-8 autorisé
 
-	return U'?';
+			pendingTextInputOperations_.push_back({TextInputAction::INSERT, ch});
+		}
+	}
 }
 
-void Controls::handleEvent(const SDL_Event& e) {
-	if (e.type == SDL_KEYDOWN) { // Si une touche est pressée
-		if (auto it = keyMap.find(e.key.keysym.sym); it != keyMap.end()) states_.insert(it->second);
+/** Publie les états pour le tick courant. */
+void Controls::beginTick() noexcept {
+	for (std::size_t i = 0; i < KEY_COUNT; ++i) {
+		tickStates_[i] = pendingStates_[i];
+
+		pendingStates_[i].pressed = false;
+		pendingStates_[i].released = false;
 	}
 
-	else if (e.type == SDL_KEYUP) { // Si une touche est relachée
-		if (auto it = keyMap.find(e.key.keysym.sym); it != keyMap.end()) states_.erase(it->second);
+	tickTextInputOperations_.swap(pendingTextInputOperations_);
+	pendingTextInputOperations_.clear();
+}
+
+/** Touche maintenue enfoncée. */
+bool Controls::isHeld(GameKey key) const noexcept { return tickStates_[toIndex(key)].held; }
+
+/** Touche nouvellement pressée. */
+bool Controls::isPressed(GameKey key) const noexcept { return tickStates_[toIndex(key)].pressed; }
+
+/** Touche relâchée. */
+bool Controls::isReleased(GameKey key) const noexcept { return tickStates_[toIndex(key)].released; }
+
+/** Active ou désactive la saisie de texte. */
+void Controls::setTextInputEnabled(bool enabled) noexcept {
+	if (textInputEnabled_ == enabled) return;
+
+	textInputEnabled_ = enabled;
+
+	if (enabled) {
+		SDL_StartTextInput();
+	} else {
+		SDL_StopTextInput();
+		pendingTextInputOperations_.clear();
 	}
+}
 
-	else if (e.type == SDL_TEXTINPUT) { // Si un caractère est tapé (écriture)
-		if (!hero_ || !message_ || !hero_->isWriting()) return;
+/** Réinitialise tous les états clavier. */
+void Controls::clear() noexcept {
+	pendingStates_.fill({});
+	tickStates_.fill({});
 
-		char32_t ch = decodeUTF8(e.text.text);
-		if (ch < 32 || ch == 127) return; // caractère autorisée UTF-8
-
-		if (message_->size() < Config::MSG_SIZE_MAX) message_->push_back(ch);
-	}
+	pendingTextInputOperations_.clear();
+	tickTextInputOperations_.clear();
 }

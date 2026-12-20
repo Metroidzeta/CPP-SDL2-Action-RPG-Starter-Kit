@@ -1,5 +1,5 @@
 {
-  "murs": [
+  "walls": [
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -21,19 +21,17 @@
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
   ],
-  "ensemblesEvents": [
+  "eventGroups": [
     {
-      "x": 0,
-      "y": 9,
+      "x": 0, "y": 9,
       "events": [
-        { "type": "TP", "xDst": 27, "yDst": 17, "carteDst": "Arene_Hunter" }
+        {"type": "TP", "x": 27, "y": 17, "map": "Arene_Hunter"}
       ]
     },
     {
-      "x": 19,
-      "y": 9,
+      "x": 19, "y": 9,
       "events": [
-        { "type": "TP", "xDst": 1, "yDst": 9, "carteDst": "Coacville_Donjon_Exterieur" }
+        {"type": "TP", "x": 1, "y": 9, "map": "Coacville_Donjon_Exterieur"}
       ]
     }
   ]

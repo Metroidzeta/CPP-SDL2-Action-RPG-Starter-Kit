@@ -13,11 +13,12 @@
  * Coded with SDL2 (Simple DirectMedia Layer 2).
  */
 #include <format> // std::format
+#include <ostream>
 
 #include "headers/Camera.hpp"
 
 /** Définit la cible suivie */
-void Camera::setTarget(CamLock* target) noexcept {
+void Camera::setTarget(CameraTarget* target) noexcept {
 	target_ = target;
 	if (target_) {
 		xCurr_ = target_->getXCam();

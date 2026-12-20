@@ -12,6 +12,9 @@
  *
  * Coded with SDL2 (Simple DirectMedia Layer 2).
  */
+#include <stdexcept>
+#include <utility> // std::move
+
 #include "headers/EventGroup.hpp"
 
 /** Ajout d'un event dans une page **/
@@ -26,7 +29,7 @@ void EventGroup::add(std::size_t page, std::unique_ptr<Event> ev) {
 	eventsPages_[page].push_back(std::move(ev)); // Ajout de l'event dans la bonne page
 }
 
-/** Retourne un event si la page + index existe, sinon nullptr **/
+/** Retourne un event si la page et l'indice sont valides, sinon nullptr **/
 const Event* EventGroup::getEventIfExists(std::size_t page, std::size_t index) const noexcept {
 	if (page >= eventsPages_.size()) return nullptr;
 	const auto& events = eventsPages_[page];

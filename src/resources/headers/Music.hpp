@@ -19,10 +19,13 @@
 
 class Music final {
 private:
+	friend class AudioManager;
+
 	std::string name_;
 	Mix_Music* track_ = nullptr;
-	bool isPlaying_ = false;
-	bool isPaused_ = false;
+
+	/** Getters **/
+	Mix_Music* getTrack() const noexcept { return track_; }
 
 public:
 	/** Constructeur **/
@@ -39,15 +42,6 @@ public:
 	Music(Music&&) = delete;
 	Music& operator=(Music&&) = delete;
 
-	/** Méthodes utilitaires **/
-	void play();
-	void stop()   noexcept;
-	void pause()  noexcept;
-	void resume() noexcept;
-
 	/** Getters **/
-	const std::string& getName()   const noexcept { return name_; }
-	Mix_Music*         getTrack()  const noexcept { return track_; }
-	bool               isPlaying() const noexcept { return isPlaying_; }
-	bool               isPaused()  const noexcept { return isPaused_; }
+	const std::string& getName() const noexcept { return name_; }
 };

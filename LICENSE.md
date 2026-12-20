@@ -61,7 +61,7 @@ Les ressources graphiques, musicales et sonores incluses dans ce projet
 (appartenant à leurs auteurs respectifs) ne sont **pas** couvertes par cette licence.  
 Elles sont utilisées à titre de démonstration, d’exemple ou de test technique.  
 
-Tous les droits relatifs à ces éléments (images, sprites, chipsets, musiques, sons, etc.) 
+Tous les droits relatifs à ces éléments (images, sprites, tilesets, musiques, sons, etc.) 
 restent la propriété de leurs auteurs d’origine.  
 
 L’utilisation ou la redistribution de ces ressources sans l’autorisation des ayants droit 
@@ -131,7 +131,7 @@ The graphical, musical, and sound assets included in this project
 (belonging to their respective authors) are **not** covered by this license.
 They are used for demonstration, example, or technical testing purposes only.
 
-All rights related to these elements (images, sprites, tilesets/chipsets, music, sounds, etc.)
+All rights related to these elements (images, sprites, tilesets, music, sounds, etc.) 
 remain the property of their original authors.
 
 Using or redistributing these assets without authorization from the rights holders 

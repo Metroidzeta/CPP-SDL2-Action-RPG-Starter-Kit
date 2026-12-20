@@ -1,5 +1,5 @@
 {
-  "murs": [
+  "walls": [
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
@@ -16,33 +16,29 @@
     [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
     [0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0]
   ],
-  "ensemblesEvents": [
+  "eventGroups": [
     {
-      "x": 7,
-      "y": 3,
+      "x": 7, "y": 3,
       "events": [
-        { "type": "TP", "xDst": 14, "yDst": 13, "carteDst": "Donjon1_salle4" }
+        {"type": "TP", "x": 14, "y": 13, "map": "Donjon1_salle4"}
       ]
     },
     {
-      "x": 6,
-      "y": 14,
+      "x": 6, "y": 14,
       "events": [
-        { "type": "TP", "xDst": 8, "yDst": 4, "carteDst": "Donjon1_Entree" }
+        {"type": "TP", "x": 8, "y": 4, "map": "Donjon1_Entree"}
       ]
     },
     {
-      "x": 7,
-      "y": 14,
+      "x": 7, "y": 14,
       "events": [
-        { "type": "TP", "xDst": 8, "yDst": 4, "carteDst": "Donjon1_Entree" }
+        {"type": "TP", "x": 8, "y": 4, "map": "Donjon1_Entree"}
       ]
     },
     {
-      "x": 8,
-      "y": 14,
+      "x": 8, "y": 14,
       "events": [
-        { "type": "TP", "xDst": 8, "yDst": 4, "carteDst": "Donjon1_Entree" }
+        {"type": "TP", "x": 8, "y": 4, "map": "Donjon1_Entree"}
       ]
     }
   ]

@@ -14,11 +14,10 @@
  */
 #pragma once
 
-#include <stdexcept>
 #include <string>
 #include <algorithm> // std::clamp
 #include <cstddef> // std::size_t
-#include <ostream> // std::ostream
+#include <iosfwd> // déclaration anticipée de std::ostream
 
 /**
  * Représente une jauge bornée entre 0 et un maximum
@@ -48,8 +47,7 @@ public:
 	void add(int delta)  noexcept;
 
 	/** Operator ==, !=, hash(), toString() **/
-	bool operator==(const Gauge& other) const noexcept;
-	bool operator!=(const Gauge& other) const noexcept { return !(*this == other); }
+	bool operator==(const Gauge&) const noexcept = default;
 	std::size_t hash() const noexcept;
 	std::string toString() const;
 };

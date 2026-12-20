@@ -24,6 +24,7 @@
 
 SDL_Surface* Surface::createTextSurface(const Font& font, std::string_view text, SDL_Color color) {
 	if (text.empty()) throw std::invalid_argument("Texte vide");
+	if (text.find('\0') != std::string_view::npos) throw std::invalid_argument("Texte contenant un caractère nul");
 
 	const std::string value(text);
 
@@ -37,6 +38,7 @@ SDL_Surface* Surface::createTextSurface(const Font& font, std::string_view text,
 
 SDL_Surface* Surface::createWrappedTextSurface(const Font& font, std::string_view text, SDL_Color color, int maxWidth) {
 	if (text.empty()) throw std::invalid_argument("Texte vide");
+	if (text.find('\0') != std::string_view::npos) throw std::invalid_argument("Texte contenant un caractère nul");
 	if (maxWidth <= 0) throw std::invalid_argument("maxWidth <= 0");
 
 	const std::string value(text);
@@ -50,16 +52,16 @@ SDL_Surface* Surface::createWrappedTextSurface(const Font& font, std::string_vie
 }
 
 Surface::Surface(const Font& font, std::string_view text, SDL_Color color)
-	: surface_(createTextSurface(font, text, color)) {}
+	 : surface_(createTextSurface(font, text, color)) {}
 
 Surface::Surface(const Font& font, std::string_view text, SDL_Color color, int maxWidth)
-	: surface_(createWrappedTextSurface(font, text, color, maxWidth)) {}
+	 : surface_(createWrappedTextSurface(font, text, color, maxWidth)) {}
 
 /** Destructeur **/
 Surface::~Surface() noexcept { SDL_FreeSurface(surface_); }
 
 Surface::Surface(Surface&& other) noexcept
-	: surface_(std::exchange(other.surface_, nullptr)) {}
+	 : surface_(std::exchange(other.surface_, nullptr)) {}
 
 Surface& Surface::operator=(Surface&& other) noexcept {
 	if (this != &other) {

@@ -13,12 +13,13 @@
  * Coded with SDL2 (Simple DirectMedia Layer 2).
  */
 #pragma once
+
 #include <string_view>
 #include <ostream>
 
 enum class HeroClass : int { BARBARIAN = 0, WARRIOR, ROGUE };
 
-inline std::string_view toString(HeroClass c) {
+inline constexpr std::string_view toString(HeroClass c) noexcept {
 	switch (c) {
 		case HeroClass::BARBARIAN: return "Barbare";
 		case HeroClass::WARRIOR:   return "Guerrier";

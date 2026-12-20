@@ -1,17 +1,17 @@
 /**
-* @author Alain Barbier alias "Metroidzeta"
-* Copyright © 2026 Alain Barbier (Metroidzeta) - All rights reserved.
-*
-* This file is part of the project covered by the
-* "Educational and Personal Use License / Licence d’Utilisation Personnelle et Éducative".
-*
-* Permission is granted to fork and use this code for educational and personal purposes only.
-*
-* Commercial use, redistribution, or public republishing of modified versions
-* is strictly prohibited without the express written consent of the author.
-*
-* Coded with SDL2 (Simple DirectMedia Layer 2).
-*/
+ * @author Alain Barbier alias "Metroidzeta"
+ * Copyright © 2026 Alain Barbier (Metroidzeta) - All rights reserved.
+ *
+ * This file is part of the project covered by the
+ * "Educational and Personal Use License / Licence d’Utilisation Personnelle et Éducative".
+ *
+ * Permission is granted to fork and use this code for educational and personal purposes only.
+ *
+ * Commercial use, redistribution, or public republishing of modified versions
+ * is strictly prohibited without the express written consent of the author.
+ *
+ * Coded with SDL2 (Simple DirectMedia Layer 2).
+ */
 #include <stdexcept>
 #include <utility> // std::move, std::exchange
 #include <format> // std::format
@@ -23,8 +23,8 @@
 
 /** Constructeur **/
 SoundEffect::SoundEffect(const std::string& fileName)
-	: name_(fileName) {
-	if (name_.empty() || Util::isBlank(name_)) throw std::invalid_argument("Nom fichier du bruitage vide");
+	 : name_(fileName) {
+	if (Util::isBlank(name_)) throw std::invalid_argument("Nom fichier du bruitage vide");
 
 	const std::string path = std::string(Config::SOUND_EFFECTS_DIRECTORY) + '/' + fileName;
 	chunk_ = Mix_LoadWAV(path.c_str());
@@ -40,7 +40,7 @@ SoundEffect::SoundEffect(SoundEffect&& other) noexcept : name_(std::move(other.n
 /** Move assignment **/
 SoundEffect& SoundEffect::operator=(SoundEffect&& other) noexcept {
 	if (this != &other) {
-		Mix_FreeChunk(chunk_); // Libère ancienne ressource
+		Mix_FreeChunk(chunk_); // Libère l'ancienne ressource
 		name_ = std::move(other.name_); // Move du nom
 		chunk_ = std::exchange(other.chunk_, nullptr); // Move du son
 	}

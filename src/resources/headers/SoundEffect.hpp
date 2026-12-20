@@ -44,5 +44,4 @@ public:
 
 	/** Getters **/
 	const std::string& getName()  const noexcept { return name_; }
-	Mix_Chunk*         getChunk() const noexcept { return chunk_; }
 };

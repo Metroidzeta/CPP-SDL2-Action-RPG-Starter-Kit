@@ -17,13 +17,12 @@
 #include <vector>
 #include <memory>
 #include <cstddef>
-#include <stdexcept>
 
 #include "../events/Event.hpp"
 
 /**
  * Représente un groupe d'événements organisés en plusieurs pages.
- * 
+ *
  * Chaque page contient une liste ordonnée d'events, permettant de structurer
  * des séquences d'actions successives dans le jeu (dialogues, téléportations, etc.).
  */
@@ -37,6 +36,6 @@ public:
 
 	/** Méthodes utilitaires **/
 	void add(std::size_t page, std::unique_ptr<Event> ev); // Ajoute un event à une page donnée
-	const Event* getEventIfExists(std::size_t page, std::size_t index) const noexcept; // Retourne l'event si la page + index existe, sinon nullptr
+	const Event* getEventIfExists(std::size_t page, std::size_t index) const noexcept; // Retourne l'event si la page et l'indice sont valides, sinon nullptr
 	bool isFinished(std::size_t page, std::size_t index) const noexcept; // Si la liste d'événements est terminée
 };

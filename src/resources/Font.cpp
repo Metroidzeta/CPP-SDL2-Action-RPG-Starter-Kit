@@ -22,8 +22,8 @@
 
 /** Constructeur **/
 Font::Font(const std::string& fileName, int size)
-	: name_(fileName), size_(size) {
-	if (name_.empty() || Util::isBlank(name_)) throw std::invalid_argument("Nom fichier de la police vide");
+	 : name_(fileName), size_(size) {
+	if (Util::isBlank(name_)) throw std::invalid_argument("Nom fichier de la police vide");
 	if (size_ <= 0) throw std::invalid_argument("Taille de la police <= 0");
 
 	const std::string path = std::string(Config::FONTS_DIRECTORY) + '/' + fileName;
@@ -36,9 +36,9 @@ Font::~Font() noexcept { TTF_CloseFont(font_); }
 
 /** Move constructor **/
 Font::Font(Font&& other) noexcept
-	: name_(std::move(other.name_)),
-	  size_(std::exchange(other.size_, 0)),
-	  font_(std::exchange(other.font_, nullptr)) {}
+	 : name_(std::move(other.name_)),
+	   size_(std::exchange(other.size_, 0)),
+	   font_(std::exchange(other.font_, nullptr)) {}
 
 /** Move assignment **/
 Font& Font::operator=(Font&& other) noexcept {
