@@ -174,7 +174,7 @@ std::array<const EventGroup*, 4> GameMap::findCollidingEvents(const SDL_Rect& he
 	return eventGroups;
 }
 
-// --- Ajouter events ---
+// --- Ajouter un event ---
 void GameMap::addEvent(std::size_t numPage, int xCell, int yCell, std::unique_ptr<Event> ev) {
 	if (isInvalidMatrixIndex(yCell, xCell)) {
 		throw std::invalid_argument(std::format("Carte[{}] : coordonnées d’événement hors limites [xCell:{}, yCell:{}]", name_, xCell, yCell));
@@ -185,7 +185,7 @@ void GameMap::addEvent(std::size_t numPage, int xCell, int yCell, std::unique_pt
 	eventGroup.add(numPage, std::move(ev));
 }
 
-// --- Ajouter ennemi ---
+// --- Ajouter un ennemi ---
 void GameMap::addEnemy(Enemy&& enemy) {
 	const int xCell = enemy.getXCell();
 	const int yCell = enemy.getYCell();

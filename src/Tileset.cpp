@@ -42,9 +42,9 @@ static std::vector<SDL_Rect> extractTiles(int tileSize, int tileCountWidth, int 
 
 /** Constructeur **/
 Tileset::Tileset(SDL_Renderer* renderer, const std::string& fileName, int tileSize)
-	: name_(requireValidFileName(fileName)),
-	texture_(renderer, std::string(Config::TILESETS_DIRECTORY) + '/' + name_),
-	tileSize_(tileSize) {
+	 : name_(requireValidFileName(fileName)),
+	   texture_(renderer, std::string(Config::TILESETS_DIRECTORY) + '/' + name_),
+	   tileSize_(tileSize) {
 	if (tileSize_ < 1) throw std::invalid_argument("TileSize du tileset " + name_ + " < 1");
 
 	int textureWidth = 0, textureHeight = 0;

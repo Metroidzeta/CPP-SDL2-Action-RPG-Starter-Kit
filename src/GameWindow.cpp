@@ -41,7 +41,7 @@ namespace {
 
 /** Constructeur **/
 GameWindow::GameWindow(const std::string& title, int width, int height, bool fullscreen, bool vsync)
-	: title_(title), width_(width), height_(height), fullscreenEnabled_(fullscreen), vsyncEnabled_(vsync) {
+	 : title_(title), width_(width), height_(height), fullscreenEnabled_(fullscreen), vsyncEnabled_(vsync) {
 	if (title.empty()) throw std::invalid_argument("Titre de fenêtre vide");
 	if (width <= 0 || height <= 0) throw std::invalid_argument("Dimensions de fenêtre invalides");
 

@@ -39,9 +39,9 @@ namespace {
 
 /** Constructeur */
 EnemyData::EnemyData(SDL_Renderer* renderer, const std::string& fileName, const std::string& name, int hpMax, int xp, int goldCoins)
-	: name_(validateName(name)),
-	texture_(renderer, std::string(Config::ENEMIES_DIRECTORY) + '/' + validateFileName(fileName)),
-	hpMax_(hpMax), xp_(xp), goldCoins_(goldCoins) {
+	 : name_(validateName(name)),
+	   texture_(renderer, std::string(Config::ENEMIES_DIRECTORY) + '/' + validateFileName(fileName)),
+	   hpMax_(hpMax), xp_(xp), goldCoins_(goldCoins) {
 	checkArguments(hpMax, xp, goldCoins);
 
 	// Filtrage linéaire des sprites HD des ennemis
