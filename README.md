@@ -4,7 +4,7 @@
 ---
 🇫🇷 Version Française
 
-# C++/SDL2 Action RPG Starter Kit v1.2
+# C++/SDL2 Action RPG Starter Kit v1.4
 Projet de création d'un moteur de jeu 2D Action-RPG inspiré du MMORPG français *Slayers Online*  
 (version offline pour le moment, il n'est pas en ligne).
 
@@ -32,7 +32,7 @@ Puis exécuter :
 
 ## TÉLÉCHARGER LE JEU
 
-[Télécharger le jeu en entier ici (v1.2)]()
+[Télécharger le jeu en entier ici (v1.4)](https://mega.nz/file/MgVBmaAL#dd3MICA-jgnulF37EVROOPtlRkLtfiaAZWmYJVjeJuo)
 
 ## POUR LANCER LE JEU
 
@@ -58,7 +58,7 @@ Les ressources graphiques, musicales et sonores appartiennent à leurs auteurs r
 ---
 🇬🇧 English Version
 
-# C++/SDL2 Action RPG Starter Kit v1.2
+# C++/SDL2 Action RPG Starter Kit v1.4
 
 Project for creating a 2D Action-RPG game engine inspired by the French MMORPG *Slayers Online*  
 (offline version for now, it is not online yet).
@@ -87,7 +87,7 @@ Then run :
 
 ## DOWNLOAD THE GAME
 
-[Download the full game here (v1.2)]()
+[Download the full game here (v1.4)](https://mega.nz/file/MgVBmaAL#dd3MICA-jgnulF37EVROOPtlRkLtfiaAZWmYJVjeJuo)
 
 ## HOW TO LAUNCH THE GAME
 
